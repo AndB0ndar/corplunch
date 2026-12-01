@@ -88,6 +88,17 @@ function load(): State {
           available: previous?.available ?? dish.available,
         };
       });
+      // Older closed orders included delisted dishes in the planned total.
+      const plans = Object.values(saved.plans);
+      for (const order of Object.values(saved.orders)) {
+        const totals = order.totals;
+        if (totals.unavailable_count && totals.actual_kopecks !== null) {
+          totals.planned_kopecks = plannedOrderTotal(
+            plans.filter((p) => p.delivery_date === order.delivery_date),
+          );
+          totals.delta_kopecks = totals.actual_kopecks - totals.planned_kopecks;
+        }
+      }
       return saved;
     }
   } catch {
@@ -143,12 +154,21 @@ function readPlan(date: string, userId: number): Plan {
 function plansOn(date: string) {
   return Object.values(state.plans).filter((p) => p.delivery_date === date);
 }
+function plannedOrderTotal(plans: Plan[]) {
+  let total = 0;
+  for (const plan of plans) {
+    for (const item of plan.items) {
+      if (!item.unavailable) total += item.planned_price_kopecks * item.qty;
+    }
+  }
+  return total;
+}
 function summarize(date: string, plans: Plan[], priced = false): Order {
   const result: Order = {
     delivery_date: date,
     status: 'collecting',
     totals: {
-      planned_kopecks: 0,
+      planned_kopecks: plannedOrderTotal(plans),
       actual_kopecks: priced ? 0 : null,
       delta_kopecks: priced ? 0 : null,
       unavailable_count: 0,
@@ -160,7 +180,6 @@ function summarize(date: string, plans: Plan[], priced = false): Order {
     const user = state.users.find((u) => u.id === plan.user_id)!;
     let actual = 0;
     for (const item of plan.items) {
-      result.totals.planned_kopecks += item.planned_price_kopecks * item.qty;
       if (item.unavailable) {
         result.totals.unavailable_count++;
         continue;

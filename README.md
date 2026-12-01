@@ -35,7 +35,7 @@
 | [docs/mealty.md](docs/mealty.md) | Парсер каталога Mealty |
 | [docs/team.md](docs/team.md) | Тимлид, писатель, QA; кто что пишет |
 | [docs/sprints.md](docs/sprints.md) | Этапы 0–4, сроки ~9 недель |
-| [docs/tests.md](docs/tests.md) | Где лежат pytest, Vitest и Playwright; когда появляются |
+| [docs/tests.md](docs/tests.md) | Покрытие pytest, Vitest и Playwright и команды запуска |
 | [docs/process.md](docs/process.md) | Жизненный цикл ПО, Scrum-lite, коммиты в `main` |
 | [docs/ui.md](docs/ui.md) | Черновик экранов и тон интерфейса |
 | [docs/demo.md](docs/demo.md) | Сценарий защиты / демо |
@@ -59,6 +59,14 @@
 
 ## Как запустить
 
+При первом запуске из корня репозитория создайте локальный `.env` из шаблона. В PowerShell выполните:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Для Bash используйте `test -f .env || cp .env.example .env`. В созданном файле задайте своё значение `JWT_SECRET`, затем запустите приложение:
+
 ```bash
 docker compose up --build
 ```
@@ -68,7 +76,7 @@ docker compose up --build
 
 Один `docker compose up` поднимает PostgreSQL, backend и frontend. Backend — один FastAPI с внутренними модулями.
 
-После первого `docker compose up` наполните БД демо-данными:
+После запуска API откройте второй терминал в корне репозитория и наполните БД демо-данными:
 
 ```bash
 docker compose exec api python -m app.cli seed-users
@@ -76,7 +84,7 @@ docker compose exec api python -m app.cli sync-from-fixture
 ```
 
 - `seed-users` — отделы «Разработка», «Закупки», «Администрация» и четыре демо-учётки, в том числе **два сотрудника** (`employee@kis.local`, `employee2@kis.local`).
-- `sync-from-fixture` — каталог из `backend/tests/fixtures/mealty_catalog.html`, без HTTP к mealty.ru. Так поднимают демо и защиту без живого сайта.
+- `sync-from-fixture` загружает начальный каталог из `backend/tests/fixtures/mealty_catalog.html` без HTTP к mealty.ru. Для защиты, где и последующий cutoff должен работать на локальном HTML, используйте [стенд защиты](tests/README.md#стенд-защиты).
 
 Цены в API и БД — целые **копейки** (`*_kopecks`); UI делит на 100 и показывает ₽. Авторизация — только `Authorization: Bearer <jwt>`, без cookie.
 

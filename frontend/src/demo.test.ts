@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { demoApi as api, resetDemo } from './demo';
 import { shiftDate, today } from './format';
 const date = shiftDate(today(), 2);
@@ -31,9 +31,13 @@ describe('Offline regression scenario', () => {
     const order = await api.order(date);
     expect(order.items).toHaveLength(1);
     expect(order.items[0].qty).toBe(3);
-    expect(order.totals.actual_kopecks).toBe(127500);
+    expect(order.totals).toEqual({
+      planned_kopecks: 123000,
+      actual_kopecks: 127500,
+      delta_kopecks: 4500,
+      unavailable_count: 1,
+    });
     expect(order.by_employee).toHaveLength(2);
-    expect(order.totals.unavailable_count).toBe(1);
     expect(await api.cutoff(date)).toMatchObject({
       already_closed: true,
       sync: 'skipped',
@@ -58,6 +62,36 @@ describe('Offline regression scenario', () => {
     await login('employee');
     expect((await api.plan(date)).editable).toBe(false);
     await expect(api.savePlan(date, [])).rejects.toMatchObject({ status: 403 });
+  });
+  it('corrects totals in previously placed browser orders on reload', async () => {
+    await login('employee');
+    await api.savePlan(date, [
+      { dish_id: 1, qty: 1 },
+      { dish_id: 4, qty: 1 },
+    ]);
+    await login('procurement');
+    await api.cutoff(date);
+    const placed = await api.place(date);
+    const key = 'corplunch.demo.v1';
+    const saved = JSON.parse(localStorage.getItem(key)!);
+    saved.orders[date].totals.planned_kopecks = 70000;
+    saved.orders[date].totals.delta_kopecks = -27500;
+    localStorage.setItem(key, JSON.stringify(saved));
+    vi.resetModules();
+    const { demoApi: reloaded } = await import('./demo');
+    expect(await reloaded.order(date)).toMatchObject({
+      status: 'placed',
+      totals: {
+        planned_kopecks: 41000,
+        actual_kopecks: 42500,
+        delta_kopecks: 1500,
+        unavailable_count: 1,
+      },
+    });
+    expect(await reloaded.place(date)).toEqual({
+      ...placed,
+      already_placed: true,
+    });
   });
   it('rejects foreign employee plans and procurement admin access', async () => {
     await login('employee');
