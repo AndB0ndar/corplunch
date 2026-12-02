@@ -54,8 +54,8 @@ CorpLunch - система заказа еды в офисе. Заказчик -
 Метод: итеративно-инкрементальная модель, облегчённый Scrum, код сразу
 в main. PR не обязателен.
 
-Ломающее HTTP-изменение обновляет `docs/04-spec/specs/api.md` и
-`docs/04-spec/specs/openapi.json` в том же изменении, что и код.
+Ломающее HTTP-изменение обновляет `docs/03-spec/specs/api.md` и
+`docs/03-spec/specs/openapi.json` в том же изменении, что и код.
 Изменение синтаксиса поднимает версию спецификации интерфейса.
 Миграция схемы едет в том же изменении.
 
@@ -70,16 +70,16 @@ DoD (список проверок):
 | Файл | Что это |
 |------|---------|
 | docs/00-profile.md | профиль набора |
-| docs/02-general-sketch.md | общий эскиз |
-| docs/03-sketch-components/ek-backend.md | эскиз backend |
-| docs/03-sketch-components/ek-web.md | эскиз web |
-| docs/04-spec/spec.md | спецификация |
-| docs/04-spec/specs/api.md | HTTP-контракт |
-| docs/04-spec/specs/jwt.md | токен |
-| docs/04-spec/specs/db-schema.md | схема БД |
-| docs/04-spec/specs/mealty-catalog.md | каталог Mealty |
-| docs/04-spec/specs/export-file.md | выгрузка |
-| docs/04-spec/specs/openapi.json | машинный HTTP-контракт |
+| docs/01-general-sketch.md | общий эскиз |
+| docs/02-sketch-components/ek-backend.md | эскиз backend |
+| docs/02-sketch-components/ek-web.md | эскиз web |
+| docs/03-spec/spec.md | спецификация |
+| docs/03-spec/specs/api.md | HTTP-контракт |
+| docs/03-spec/specs/jwt.md | токен |
+| docs/03-spec/specs/db-schema.md | схема БД |
+| docs/03-spec/specs/mealty-catalog.md | каталог Mealty |
+| docs/03-spec/specs/export-file.md | выгрузка |
+| docs/03-spec/specs/openapi.json | машинный HTTP-контракт |
 | docs/05-managment/registry-changes.md | журнал изменений |
 | docs/05-managment/responsibility-matrix.md | матрица ответственности |
 

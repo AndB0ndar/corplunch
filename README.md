@@ -51,10 +51,10 @@ sync-from-fixture не ходит на mealty.ru.
 ## Документация
 
 - docs/00-profile.md (профиль продукта, роли, процесс и DoD)
-- docs/02-general-sketch.md (общий эскиз)
-- docs/03-sketch-components/ek-backend.md и
-  docs/03-sketch-components/ek-web.md (эскизы компонентов)
-- docs/04-spec/spec.md и docs/04-spec/specs/
+- docs/01-general-sketch.md (общий эскиз)
+- docs/02-sketch-components/ek-backend.md и
+  docs/02-sketch-components/ek-web.md (эскизы компонентов)
+- docs/03-spec/spec.md и docs/03-spec/specs/
   (версионированные спецификации интерфейсов, api.md, openapi.json)
 - docs/05-managment/registry-changes.md и
   docs/05-managment/responsibility-matrix.md (журнал и матрица)

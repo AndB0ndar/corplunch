@@ -15,17 +15,16 @@
 | файл набора | ответственный | что в разделе |
 | --- | --- | --- |
 | `docs/00-profile.md` | Бондарь | профиль и общий эскиз |
-| `docs/02-general-sketch.md` | Бондарь | общий эскиз |
-| `docs/03-sketch-components/ek-backend.md` | Бондарь | эскиз backend |
-| `docs/03-sketch-components/ek-web.md` | Шишков | эскиз web |
-| `docs/04-spec/spec.md` | Бондарь | спецификация связей |
-| `docs/04-spec/specs/api.md` | Бондарь | ТМ Backend |
-| `docs/04-spec/specs/jwt.md` | Бондарь | ТМ Backend |
-| `docs/04-spec/specs/db-schema.md` | Бондарь | ТМ Backend |
-| `docs/04-spec/specs/mealty-catalog.md` | Пягай | ТМ Тех-писателей |
-| `docs/04-spec/specs/export-file.md` | Пягай | ТМ Тех-писателей |
-| `docs/04-spec/specs/openapi.json` | Бондарь | ТМ Backend |
-| `docs/05-managment/registry-changes.md` | Бондарь | управляющие файлы |
+| `docs/01-general-sketch.md` | Бондарь | общий эскиз |
+| `docs/02-sketch-components/ek-backend.md` | Бондарь | эскиз backend |
+| `docs/02-sketch-components/ek-web.md` | Шишков | эскиз web |
+| `docs/03-spec/spec.md` | Бондарь | спецификация связей |
+| `docs/03-spec/specs/api.md` | Бондарь | ТМ Backend |
+| `docs/03-spec/specs/jwt.md` | Бондарь | ТМ Backend |
+| `docs/03-spec/specs/db-schema.md` | Бондарь | ТМ Backend |
+| `docs/03-spec/specs/mealty-catalog.md` | Пягай | ТМ Тех-писателей |
+| `docs/03-spec/specs/export-file.md` | Пягай | ТМ Тех-писателей |
+| `docs/03-spec/specs/openapi.json` | Бондарь | ТМ Backend |
 | `docs/05-managment/responsibility-matrix.md` | Бондарь | управляющие файлы |
 
 ## Роли проекта

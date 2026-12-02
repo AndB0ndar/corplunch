@@ -1,6 +1,6 @@
 # Чек-листы приёмки
 
-См. контракты: docs/02-general-sketch.md, docs/04-spec/spec.md, docs/03-sketch-components/ek-backend.md, docs/03-sketch-components/ek-web.md, docs/00-profile.md.
+См. контракты: docs/01-general-sketch.md, docs/03-spec/spec.md, docs/02-sketch-components/ek-backend.md, docs/02-sketch-components/ek-web.md, docs/00-profile.md.
 
 Назначение: повторяемые проверки ролей и сценариев перед сдачей. Каждый пункт - утверждение с ожидаемым результатом. Записывать дату, коммит, браузер, viewport, режим (demo/live), PASS/FAIL.
 

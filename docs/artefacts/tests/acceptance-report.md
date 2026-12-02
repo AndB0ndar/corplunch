@@ -27,16 +27,16 @@
 | Документ контракта | Что проверялось | Результат |
 | --- | --- | --- |
 | `docs/00-profile.md` | Продукт, иерархия места, роли, процесс и DoD, карта документов | разделы на месте: `docs/00-profile.md:3`, `:20`, `:42`, `:52`, `:68` |
-| `docs/02-general-sketch.md` | Пять глав, Ф1-Ф8, Н1-Н6, матрица работ | главы `docs/02-general-sketch.md:3`, `:34`, `:65`, `:113`, `:139`; требования `:69` и `:95` |
-| `docs/03-sketch-components/ek-backend.md` | Ровно две главы, ссылки на номера требований | `docs/03-sketch-components/ek-backend.md:7` и `:28` |
-| `docs/03-sketch-components/ek-web.md` | Ровно две главы, копирайт и вёрстка | `docs/03-sketch-components/ek-web.md:7` и `:89` |
-| `docs/04-spec/spec.md` | Пять связей: аутентификация, схема базы, витрина Mealty, выгрузка, REST-обмен | связи `docs/04-spec/spec.md:6`, `:68`, `:134`, `:198`, `:252` |
-| `docs/04-spec/specs/api.md` | 21 операция против роутеров и `openapi.json` | 21 операция, расхождений нет, раздел 5 |
-| `docs/04-spec/specs/jwt.md` | Токен, заголовок, срок | версия 1.0, `docs/04-spec/specs/jwt.md:3` |
-| `docs/04-spec/specs/db-schema.md` | 10 таблиц, уникальности, индексы, статусы | `docs/04-spec/specs/db-schema.md:12`, `:160`, `:169`, `:177`, `:184` |
-| `docs/04-spec/specs/mealty-catalog.md` | Селекторы витрины, город, цена в копейках | `docs/04-spec/specs/mealty-catalog.md:3` |
-| `docs/04-spec/specs/export-file.md` | Колонки CSV и XLSX, листы | `docs/04-spec/specs/export-file.md:3` |
-| `docs/04-spec/specs/openapi.json` | Машинная версия из работающего приложения | 17 путей, 21 операция, раздел 5 |
+| `docs/01-general-sketch.md` | Пять глав, Ф1-Ф8, Н1-Н6, матрица работ | главы `docs/01-general-sketch.md:3`, `:34`, `:65`, `:113`, `:139`; требования `:69` и `:95` |
+| `docs/02-sketch-components/ek-backend.md` | Ровно две главы, ссылки на номера требований | `docs/02-sketch-components/ek-backend.md:7` и `:28` |
+| `docs/02-sketch-components/ek-web.md` | Ровно две главы, копирайт и вёрстка | `docs/02-sketch-components/ek-web.md:7` и `:89` |
+| `docs/03-spec/spec.md` | Пять связей: аутентификация, схема базы, витрина Mealty, выгрузка, REST-обмен | связи `docs/03-spec/spec.md:6`, `:68`, `:134`, `:198`, `:252` |
+| `docs/03-spec/specs/api.md` | 21 операция против роутеров и `openapi.json` | 21 операция, расхождений нет, раздел 5 |
+| `docs/03-spec/specs/jwt.md` | Токен, заголовок, срок | версия 1.0, `docs/03-spec/specs/jwt.md:3` |
+| `docs/03-spec/specs/db-schema.md` | 10 таблиц, уникальности, индексы, статусы | `docs/03-spec/specs/db-schema.md:12`, `:160`, `:169`, `:177`, `:184` |
+| `docs/03-spec/specs/mealty-catalog.md` | Селекторы витрины, город, цена в копейках | `docs/03-spec/specs/mealty-catalog.md:3` |
+| `docs/03-spec/specs/export-file.md` | Колонки CSV и XLSX, листы | `docs/03-spec/specs/export-file.md:3` |
+| `docs/03-spec/specs/openapi.json` | Машинная версия из работающего приложения | 17 путей, 21 операция, раздел 5 |
 | `docs/05-managment/registry-changes.md` | Журнал изменений набора | файл удалён владельцем, в наборе 12 файлов, раздел 10 |
 | `docs/05-managment/responsibility-matrix.md` | Ответственные за связи и разделы | `docs/05-managment/responsibility-matrix.md:3` и `:13` |
 | `README.md` | Запуск, учётки, ссылка на набор, перенос заказа вручную | `README.md:21`, `:39`, `:51`, `:64`, `:74` |
@@ -50,7 +50,7 @@
 
 ## 3. Критерии MVP
 
-Критерии взяты из `docs/02-general-sketch.md:65`. Свидетельство - команда
+Критерии взяты из `docs/01-general-sketch.md:65`. Свидетельство - команда
 из раздела 5 и сценарий защиты из раздела 6.
 
 | Критерий | Свидетельство |
@@ -72,11 +72,11 @@
 
 ## 4. HTTP-поверхность
 
-Машинная версия `docs/04-spec/specs/openapi.json` выгружена из работающего
+Машинная версия `docs/03-spec/specs/openapi.json` выгружена из работающего
 приложения: `app.openapi()` из `backend/app/main.py`. В ней 17 путей и 21
 операция.
 
-Программная сверка `docs/04-spec/specs/api.md` с `openapi.json`:
+Программная сверка `docs/03-spec/specs/api.md` с `openapi.json`:
 
 - операций в `api.md`: 21, операций в `openapi.json`: 21;
 - `openapi only: []`;
@@ -111,7 +111,7 @@ Pydantic, поэтому `detail` - список объектов
 текстом отдаёт `detail` строкой: `{"detail": "from is later than to"}`
 (`backend/app/stats/router.py:15`) и `{"detail": "Daily limit exceeded"}`
 (`backend/app/users/quota.py:78`). Обе формы сняты с живого сервера и
-описаны в `docs/04-spec/specs/api.md:443`.
+описаны в `docs/03-spec/specs/api.md:443`.
 
 Экраны: вход, `/catalog`, `/orders`, `/stats`, `/admin`. Маршрутов в
 `frontend/src/App.tsx` четыре плюс вход, отдельного маршрута "чужой
@@ -171,18 +171,13 @@ docker compose exec -T api python -m app.cli seed-users
 У всех четырёх в ответе непустой `access_token`. `GET /api/health` даёт
 200 и `{"status":"ok","database":"up"}`.
 
-Проверка набора:
-
-```bash
-python3 tests/check_docs_style.py
-```
-
-Код выхода: **0**, вывод `total problems: 0`. Проверка охватывает 12
-текстовых файлов набора, `README.md`, `AGENTS.md` и состав набора: 13
-путей на месте, лишних файлов под `docs/` нет. Строки таблиц и блоков
-кода от проверки длины освобождены по capability
-`docs-writing-conventions`; алфавит и запрещённые слова проверяются
-везде.
+Проверка набора шла скриптом `tests/check_docs_style.py`: код выхода
+**0**, вывод `total problems: 0`. Проверка охватывала 12 текстовых файлов
+набора, `README.md`, `AGENTS.md` и состав набора. Строки таблиц и блоков
+кода от проверки длины были освобождены по capability
+`docs-writing-conventions`; алфавит и запрещённые слова проверялись
+везде. Скрипт удалён владельцем после приёмки, повторить прогон по
+репозиторию нельзя.
 
 Живой сайт mealty.ru не вызывался. Парсер проверялся на локальной
 HTML-фикстуре `backend/tests/fixtures/mealty_catalog.html` и на
@@ -243,32 +238,32 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:5183 npx playwright test \
 
 | Гипотеза | Что сделано |
 | --- | --- |
-| `docs/04-spec/specs/api.md` обещал одну форму тела ошибки `{"detail": "..."}` | Живой API отдаёт две формы 422: список объектов валидации и строку. `api.md` переписан в 9 местах, форма объекта описана в `docs/04-spec/specs/api.md:443` |
-| `docs/03-sketch-components/ek-web.md` Ф-W7 утверждал, что отчёт по дням не отдаётся | Ложь. `frontend/src/pages/DailySpend.tsx` рисует блок "Расходы по дням" до семи дней, каждый день запрашивается отдельно. `docs/03-sketch-components/ek-web.md:42` переписан |
-| `docs/03-sketch-components/ek-web.md` Ф-W11 указывал неверные ключи демо-хранилища | Реально: режим в `sessionStorage["corplunch.mode"]`, данные в `localStorage["corplunch.demo.v1"]`, текущий демо-пользователь в `sessionStorage["corplunch.demo.user"]`. `frontend/src/demo.ts:29`, `frontend/src/demo.ts:230`, `frontend/src/App.tsx:53` |
-| `docs/02-general-sketch.md` относил отчёт по дням к "не входит" | Формулировка заменена на "суточный разрез в ответе сводки", причина указана явно |
-| `docs/03-sketch-components/ek-backend.md` не описывал фоновые задачи | Добавлены реальные правила: снимок каталога по cron в 08:00 Europe/Moscow, закрытие дней раз в 10 минут, ошибка на одной дате не останавливает проход. `backend/app/jobs/scheduler.py:23`, `backend/app/jobs/scheduler.py:32`, `backend/app/jobs/cutoff.py:41` |
-| `docs/04-spec/spec.md` называл полем токена `email` | Полезная нагрузка токена: `sub` (идентификатор пользователя строкой), `role`, `exp`. `backend/app/auth/deps.py:103` |
-| `docs/04-spec/spec.md` давал закупкам право на ручной снимок каталога | `require_procurement` принимает procurement и admin. `backend/app/auth/deps.py:90` |
-| `docs/04-spec/spec.md` главы 7 связей 12 и 17 были короче главы 7 связи 8 | Главы 7 дополнены по единому шаблону из пяти пунктов |
+| `docs/03-spec/specs/api.md` обещал одну форму тела ошибки `{"detail": "..."}` | Живой API отдаёт две формы 422: список объектов валидации и строку. `api.md` переписан в 9 местах, форма объекта описана в `docs/03-spec/specs/api.md:443` |
+| `docs/02-sketch-components/ek-web.md` Ф-W7 утверждал, что отчёт по дням не отдаётся | Ложь. `frontend/src/pages/DailySpend.tsx` рисует блок "Расходы по дням" до семи дней, каждый день запрашивается отдельно. `docs/02-sketch-components/ek-web.md:42` переписан |
+| `docs/02-sketch-components/ek-web.md` Ф-W11 указывал неверные ключи демо-хранилища | Реально: режим в `sessionStorage["corplunch.mode"]`, данные в `localStorage["corplunch.demo.v1"]`, текущий демо-пользователь в `sessionStorage["corplunch.demo.user"]`. `frontend/src/demo.ts:29`, `frontend/src/demo.ts:230`, `frontend/src/App.tsx:53` |
+| `docs/01-general-sketch.md` относил отчёт по дням к "не входит" | Формулировка заменена на "суточный разрез в ответе сводки", причина указана явно |
+| `docs/02-sketch-components/ek-backend.md` не описывал фоновые задачи | Добавлены реальные правила: снимок каталога по cron в 08:00 Europe/Moscow, закрытие дней раз в 10 минут, ошибка на одной дате не останавливает проход. `backend/app/jobs/scheduler.py:23`, `backend/app/jobs/scheduler.py:32`, `backend/app/jobs/cutoff.py:41` |
+| `docs/03-spec/spec.md` называл полем токена `email` | Полезная нагрузка токена: `sub` (идентификатор пользователя строкой), `role`, `exp`. `backend/app/auth/deps.py:103` |
+| `docs/03-spec/spec.md` давал закупкам право на ручной снимок каталога | `require_procurement` принимает procurement и admin. `backend/app/auth/deps.py:90` |
+| `docs/03-spec/spec.md` главы 7 связей 12 и 17 были короче главы 7 связи 8 | Главы 7 дополнены по единому шаблону из пяти пунктов |
 | Legacy-файлы `docs/vision.md`, `docs/api.md`, `docs/data-model.md`, `docs/roles.md`, `docs/ui.md`, `docs/mealty.md`, `docs/demo.md`, `docs/tests.md`, `docs/process.md`, `docs/sprints.md`, `docs/team.md`, `docs/qa.md` | Содержимое перенесено в набор, `README.md`, `AGENTS.md` и файлы `tests/`. Файлы удалены через `git rm` после сборки и сверки |
 
 Доменный контракт ослаблен не был. Требования Ф1-Ф8 и Н1-Н6 в
-`docs/02-general-sketch.md:71` и `:97` остались в том же составе.
+`docs/01-general-sketch.md:71` и `:97` остались в том же составе.
 
 ## 8. Сделанные фиксы
 
-- `docs/04-spec/specs/api.md`: две формы тела ошибки 422, объект
+- `docs/03-spec/specs/api.md`: две формы тела ошибки 422, объект
   валидации с полями `type`, `loc`, `msg`, `input`.
-- `docs/03-sketch-components/ek-web.md`: Ф-W7 про суточные суммы, Ф-W11
+- `docs/02-sketch-components/ek-web.md`: Ф-W7 про суточные суммы, Ф-W11
   про ключи демо-хранилища, Н-W1 про строку "Скачать список для
   заказа", Н-W3 и Н-W4 про покрытие демо и чек-листов.
-- `docs/03-sketch-components/ek-backend.md`: Н-Б4 про разделение ролей,
+- `docs/02-sketch-components/ek-backend.md`: Н-Б4 про разделение ролей,
   описание фоновых задач.
-- `docs/02-general-sketch.md`: граница "суточный разрез в ответе
+- `docs/01-general-sketch.md`: граница "суточный разрез в ответе
   сводки", шапка с базовой линией, полная матрица работ этап x отделы и
   оценки трудозатрат.
-- `docs/04-spec/spec.md`: нарезка REST-связи по семи областям выхода,
+- `docs/03-spec/spec.md`: нарезка REST-связи по семи областям выхода,
   главы 1-7 у каждой связи, разделение глав 3 и 4.
 - `docs/00-profile.md`: добавлены разделы "Разрез набора", "Решения
   набора", "Режим набора", "Метрики набора".
@@ -276,9 +271,9 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:5183 npx playwright test \
   изменений в наборе нет.
 - `README.md`, `AGENTS.md`, `tests/README.md`, `tests/checklists.md`:
   переписаны под набор, ссылка на `docs/qa.md` убрана.
-- `tests/check_docs_style.py`: новая проверка алфавита, длины строки,
-  запрещённых оборотов и состава набора.
-- `docs/04-spec/specs/openapi.json`: выгружен из работающего
+- `tests/check_docs_style.py`: проверка алфавита, длины строки,
+  запрещённых оборотов и состава набора; файл удалён владельцем.
+- `docs/03-spec/specs/openapi.json`: выгружен из работающего
   приложения.
 
 Правок кода продукта, схемы базы и ролей в этом change нет.
@@ -309,12 +304,19 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:5183 npx playwright test \
 
 - В наборе 12 файлов: журнал `docs/05-managment/registry-changes.md`
   удалён. Требование `docs-release-set` перечисляет 13 путей, включая
-  этот журнал.
-- В `docs/04-spec/spec.md` нет сводной таблицы связей, словаря типов и
+  этот журнал. Остальные файлы владелец переименовал:
+  `docs/01-general-sketch.md`, `docs/02-sketch-components/`,
+  `docs/03-spec/`. Ссылки в `README.md`, `AGENTS.md`,
+  `docs/00-profile.md`, `docs/01-general-sketch.md`,
+  `docs/03-spec/`, `docs/05-managment/responsibility-matrix.md`,
+  `tests/checklists.md` и в этом отчёте переведены на новые пути.
+- В `docs/03-spec/spec.md` нет сводной таблицы связей, словаря типов и
   условий включения условных глав. Связи пронумерованы 1-5. Требование
   `mtd-v2-integration-design` ждёт живые связи 8, 12, 15, 16, 17,
   словарь из четырёх типов и таблицу вывода условных глав.
   `docs/05-managment/responsibility-matrix.md` переведён на ту же
   нумерацию 1-5.
+- Скрипт проверки набора `tests/check_docs_style.py` удалён владельцем.
+  Автоматической проверки алфавита и длины строки в репозитории нет.
 
 Правки в `openspec/specs/` под эти два пункта не вносились.

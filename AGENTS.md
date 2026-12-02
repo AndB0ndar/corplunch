@@ -6,8 +6,8 @@
 
 Когда нужна проектная деталь (форма запроса, формула дедлайна, селектор,
 текст интерфейса), открывай **только** нужный файл из индекса ниже. Примеры:
-работа с парсером -> `docs/04-spec/specs/mealty-catalog.md`; изменение HTTP ->
-`docs/04-spec/specs/api.md`. Если факт записан здесь, длинный документ не
+работа с парсером -> `docs/03-spec/specs/mealty-catalog.md`; изменение HTTP ->
+`docs/03-spec/specs/api.md`. Если факт записан здесь, длинный документ не
 открывай, пока не меняешь сам контракт. Код и документы важнее памяти. Факта
 нет в репозитории - скажи об этом вместо догадки.
 
@@ -24,17 +24,16 @@
 | Тема | Файл |
 |------|------|
 | Продукт, роли, разрез, процесс | `docs/00-profile.md` |
-| Цель, границы, требования, работы | `docs/02-general-sketch.md` |
-| Эскиз компонента backend | `docs/03-sketch-components/ek-backend.md` |
-| Эскиз компонента web | `docs/03-sketch-components/ek-web.md` |
-| Связи и словарь типов | `docs/04-spec/spec.md` |
-| HTTP-контракт | `docs/04-spec/specs/api.md` |
-| Токен и заголовок авторизации | `docs/04-spec/specs/jwt.md` |
-| Таблицы, статусы, правило цены | `docs/04-spec/specs/db-schema.md` |
-| Витрина Mealty | `docs/04-spec/specs/mealty-catalog.md` |
-| Выгрузка CSV и XLSX | `docs/04-spec/specs/export-file.md` |
-| Машинный HTTP-контракт | `docs/04-spec/specs/openapi.json` |
-| Журнал изменений набора | `docs/05-managment/registry-changes.md` |
+| Цель, границы, требования, работы | `docs/01-general-sketch.md` |
+| Эскиз компонента backend | `docs/02-sketch-components/ek-backend.md` |
+| Эскиз компонента web | `docs/02-sketch-components/ek-web.md` |
+| Связи и словарь типов | `docs/03-spec/spec.md` |
+| HTTP-контракт | `docs/03-spec/specs/api.md` |
+| Токен и заголовок авторизации | `docs/03-spec/specs/jwt.md` |
+| Таблицы, статусы, правило цены | `docs/03-spec/specs/db-schema.md` |
+| Витрина Mealty | `docs/03-spec/specs/mealty-catalog.md` |
+| Выгрузка CSV и XLSX | `docs/03-spec/specs/export-file.md` |
+| Машинный HTTP-контракт | `docs/03-spec/specs/openapi.json` |
 | Матрица ответственности | `docs/05-managment/responsibility-matrix.md` |
 | Запуск и демо-учётки | `README.md` |
 | Проверки и стенд защиты | `tests/README.md` |
@@ -105,7 +104,7 @@ docker compose exec -T api python -m pytest -q
   локально venv + pip. Образ Docker ставит те же файлы.
 - Формат и линт: Ruff. Второй форматтер не добавлять.
 - Модели Pydantic v2. Имена полей совпадают с
-  `docs/04-spec/specs/api.md`: `*_kopecks`, JSON в `snake_case`.
+  `docs/03-spec/specs/api.md`: `*_kopecks`, JSON в `snake_case`.
 - SQLAlchemy 2 в async-стиле, драйвер `asyncpg`. Блокирующий ввод-вывод
   БД в обработчиках запрещён.
 - Один пакет - одна забота: `auth`, `users`, `catalog`, `providers`,
@@ -123,7 +122,7 @@ docker compose exec -T api python -m pytest -q
 - Функциональные компоненты. Повторяемая логика уходит в хуки.
 - Клиент API написан руками в `frontend/src/api.ts`. Пути из OpenAPI не
   дублируются вручную: сверяй `frontend/src/api.ts` с
-  `docs/04-spec/specs/api.md`.
+  `docs/03-spec/specs/api.md`.
 - TanStack Query для состояния сервера. JWT в памяти или в `localStorage`,
   отправляется заголовком `Authorization: Bearer ...`. Cookie не
   используются.
@@ -139,7 +138,7 @@ docker compose exec -T api python -m pytest -q
 - Даты в URL: `YYYY-MM-DD`, дата поставки. Часовой пояс офиса:
   `Europe/Moscow`.
 - Язык интерфейса русский. Тексты экранов описаны в
-  `docs/03-sketch-components/ek-web.md`.
+  `docs/02-sketch-components/ek-web.md`.
 - Тела ошибок в форме FastAPI: `{"detail": "..."}`.
 
 ## Инварианты домена
@@ -189,8 +188,7 @@ docker compose exec -T api python -m pytest -q
   `"`. Типографские знаки, ёлочки и NBSP запрещены.
 - Длина строки до 80 символов. Таблицы и блоки кода не ломаются.
 - Язык: сухой русский без канцелярита. Канцелярские глаголы, указательные
-  местоимения и обороты со значением "внутри границ" запрещены. Полный
-  список запрещённых слов и оборотов держит `tests/check_docs_style.py`.
+  местоимения и обороты со значением "внутри границ" запрещены.
   Оборот с противопоставлением через запятую запрещён.
 - Одно предложение - одна мысль. Инструкции пишутся в императиве.
 - Перенос строки: после знака препинания, союза или предлога либо по
@@ -200,18 +198,16 @@ docker compose exec -T api python -m pytest -q
 - Термины кода не переводятся: идентификаторы, статусы, имена таблиц и
   полей цитируются как в коде. Интерфейс остаётся русским.
 - Неизвестный факт помечается `TODO`. Выдумки запрещены.
-- Проверка: `python3 tests/check_docs_style.py` печатает файл, номер
-  строки, найденный символ и общее число проблем.
 
 ## Git и качество
 
 - Основная ветка `main`. Коммит и push делай по запросу владельца.
 - Definition of Done: миграция при изменении схемы; pytest, чек-лист
-  приёмки или явный ручной шаг; `docs/04-spec/specs/api.md` и
-  `docs/04-spec/specs/openapi.json` совпадают с кодом; `docker compose up`
+  приёмки или явный ручной шаг; `docs/03-spec/specs/api.md` и
+  `docs/03-spec/specs/openapi.json` совпадают с кодом; `docker compose up`
   поднимается с нуля.
-- Ломающее изменение HTTP обновляет `docs/04-spec/specs/api.md` и
-  `docs/04-spec/specs/openapi.json` в том же изменении.
+- Ломающее изменение HTTP обновляет `docs/03-spec/specs/api.md` и
+  `docs/03-spec/specs/openapi.json` в том же изменении.
 - Изменение селекторов Mealty сопровождается регрессом на HTML-фикстуре.
 - Документы не расходятся с кодом. Расхождение устраняют в том же
   изменении.

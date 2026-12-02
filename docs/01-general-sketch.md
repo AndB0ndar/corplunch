@@ -131,9 +131,9 @@ flowchart LR
 компонентов (web, backend), данных (PostgreSQL). Backend получает
 каталог от mealty.ru, отдаёт данные web и buyer.
 
-Ссылки: эскиз backend `docs/03-sketch-components/ek-backend.md`,
-эскиз web `docs/03-sketch-components/ek-web.md`, спецификация связей
-`docs/04-spec/spec.md`. Разрез: `docs/00-profile.md`, раздел
+Ссылки: эскиз backend `docs/02-sketch-components/ek-backend.md`,
+эскиз web `docs/02-sketch-components/ek-web.md`, спецификация связей
+`docs/03-spec/spec.md`. Разрез: `docs/00-profile.md`, раздел
 "Разрез набора".
 
 ## Иерархическая структура работ

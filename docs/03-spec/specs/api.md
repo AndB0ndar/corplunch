@@ -1,9 +1,9 @@
 # Спецификация интерфейса: HTTP API
 
 **Связь набора:** `backend:api -> web:api-client`
-**Связь с:** `docs/04-spec/specs/jwt.md` версия 1.0,
-`docs/04-spec/specs/export-file.md` версия 1.0
-**Машинная версия:** `docs/04-spec/specs/openapi.json` версия 1.0
+**Связь с:** `docs/03-spec/specs/jwt.md` версия 1.0,
+`docs/03-spec/specs/export-file.md` версия 1.0
+**Машинная версия:** `docs/03-spec/specs/openapi.json` версия 1.0
 
 ## Общие правила
 
@@ -318,7 +318,7 @@ PlaceOut {
   имя `corplunch-<YYYY-MM-DD>.csv`, media type
   `text/csv; charset=utf-8`, кодировка `utf-8-sig` с BOM.
 - 403: `{"detail": "день ещё собирается"}`.
-- Колонки описаны в `docs/04-spec/specs/export-file.md` версия 1.0.
+- Колонки описаны в `docs/03-spec/specs/export-file.md` версия 1.0.
 
 ### GET /api/orders/{delivery_date}/export.xlsx
 
@@ -328,7 +328,7 @@ PlaceOut {
   `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`,
   листы `Блюда` и `По сотрудникам`.
 - 403: `{"detail": "день ещё собирается"}`.
-- Колонки описаны в `docs/04-spec/specs/export-file.md` версия 1.0.
+- Колонки описаны в `docs/03-spec/specs/export-file.md` версия 1.0.
 
 ### GET /api/plans/{delivery_date}
 
