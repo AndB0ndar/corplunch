@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CorpLunch — защита проекта</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===========================================
+       VIEWPORT BASE: FIXED 16:9 STAGE
+       Slides are authored at 1920x1080 and the whole
+       stage scales to fit the browser window.
+       =========================================== */
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    .deck-viewport {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    .deck-stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        transform-origin: 0 0;
+        background: var(--slide-bg, #fff);
+    }
+
+    .slide {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        display: block;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        background: var(--slide-bg, #fff);
+    }
+
+    .slide.active,
+    .slide.visible {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        z-index: 1;
+    }
+
+    img,
+    video,
+    canvas,
+    svg {
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    @media print {
+        html,
+        body {
+            width: 1920px;
+            height: auto;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-viewport {
+            position: static;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-stage {
+            position: static;
+            width: auto;
+            height: auto;
+            transform: none !important;
+            background: none;
+        }
+
+        .slide {
+            position: relative;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            width: 1920px;
+            height: 1080px;
+            break-after: page;
+            page-break-after: always;
+        }
+
+        .slide:last-child {
+            break-after: auto;
+            page-break-after: auto;
+        }
+
+        .deck-controls,
+        .edit-toggle,
+        .edit-hotzone {
+            display: none !important;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.2s !important;
+        }
+    }
+
+    /* ===========================================
+       DESIGN TOKENS: KITCHEN PASS
+       Dark service board, bone order ticket,
+       tomato stamp, mono chrome.
+       =========================================== */
+    :root {
+        --stage-bg: #0c0a08;
+        --slide-bg: #14110e;
+        --bone: #f4efe4;
+        --bone-2: #e7dfd0;
+        --carbon: #3a221c;
+        --ink: #1c1612;
+        --ink-soft: #3d342d;
+        --muted: #6d645c;
+        --tomato: #c4452d;
+        --tomato-soft: rgba(196, 69, 45, 0.12);
+        --line: rgba(28, 22, 18, 0.14);
+        --display: "Unbounded", sans-serif;
+        --body: "Golos Text", sans-serif;
+        --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    /* ===========================================
+       SLIDE SURFACE
+       =========================================== */
+    .slide {
+        background:
+            repeating-linear-gradient(
+                180deg,
+                rgba(244, 239, 228, 0.035) 0 1px,
+                transparent 1px 72px
+            ),
+            var(--slide-bg);
+        color: var(--bone);
+    }
+
+    /* Left rail: section name and slide number */
+    .rail {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 168px;
+        border-right: 1px solid rgba(244, 239, 228, 0.16);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 48px 0;
+        align-items: center;
+    }
+
+    .rail-kicker {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-family: var(--mono);
+        font-size: 15px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: rgba(244, 239, 228, 0.72);
+        white-space: nowrap;
+    }
+
+    .rail-num {
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 42px;
+        color: var(--tomato);
+    }
+
+    /* Carbon copy peeking out under the ticket */
+    .carbon {
+        position: absolute;
+        left: 196px;
+        top: 78px;
+        width: 1648px;
+        height: 924px;
+        background: var(--carbon);
+        animation: slip 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    /* The ticket itself */
+    .ticket {
+        position: absolute;
+        left: 180px;
+        top: 56px;
+        width: 1648px;
+        height: 924px;
+        background: var(--bone);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        animation: slip 0.9s 0.05s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    /* Perforated left edge */
+    .perf {
+        position: absolute;
+        left: -13px;
+        top: 18px;
+        bottom: 18px;
+        width: 26px;
+        background: radial-gradient(circle at 13px 16px, #14110e 9px, transparent 10px);
+        background-size: 26px 40px;
+    }
+
+    /* ===========================================
+       TICKET HEADER AND TITLE
+       =========================================== */
+    .phead {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 28px 64px 0 72px;
+        font-family: var(--mono);
+        font-size: 15px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .ptitle {
+        margin: 12px 64px 0 68px;
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 54px;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+    }
+
+    .ptitle.sm {
+        font-size: 44px;
+    }
+
+    .psub {
+        margin: 8px 64px 0 72px;
+        font-family: var(--body);
+        font-size: 26px;
+        font-weight: 500;
+        color: var(--ink-soft);
+    }
+
+    .rule-dash {
+        margin: 16px 64px 0 72px;
+        border-top: 2px dashed rgba(28, 22, 18, 0.32);
+    }
+
+    /* ===========================================
+       CONTENT AREA
+       =========================================== */
+    .body-area {
+        margin: 14px 64px 0 72px;
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: safe center;
+        padding-bottom: 104px;
+    }
+
+    /* Ordered rows, receipt style */
+    .rows {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .row {
+        display: grid;
+        grid-template-columns: 64px 1fr 320px;
+        gap: 16px;
+        align-items: baseline;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .row:last-child {
+        border-bottom: none;
+    }
+
+    /* Denser variant for slides with six rows */
+    .rows.compact .row {
+        padding: 12px 0;
+    }
+
+    .rows.compact .rw {
+        font-size: 25px;
+    }
+
+    .rows.compact .rd {
+        font-size: 18px;
+    }
+
+    .rn {
+        font-family: var(--mono);
+        font-size: 17px;
+        color: var(--tomato);
+    }
+
+    .rw {
+        font-family: var(--body);
+        font-size: 27px;
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
+    .rd {
+        font-family: var(--body);
+        font-size: 19px;
+        font-weight: 400;
+        color: var(--muted);
+        line-height: 1.3;
+    }
+
+    .rside {
+        font-family: var(--mono);
+        font-size: 15px;
+        text-align: right;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    /* Table with a header line */
+    .tbl {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tr {
+        display: grid;
+        gap: 20px;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--line);
+        align-items: baseline;
+    }
+
+    .tr.head {
+        padding-bottom: 12px;
+        border-bottom: 2px solid var(--ink);
+    }
+
+    .th {
+        font-family: var(--mono);
+        font-size: 14px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .td {
+        font-family: var(--body);
+        font-size: 22px;
+        line-height: 1.3;
+    }
+
+    .td strong {
+        font-weight: 700;
+    }
+
+    .td .mono {
+        font-family: var(--mono);
+        font-size: 18px;
+    }
+
+    /* Sheet cards for the XLSX side */
+    .sheet {
+        margin-top: 14px;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        background: rgba(28, 22, 18, 0.035);
+        overflow: hidden;
+    }
+
+    .sheetcap {
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--tomato);
+        background: rgba(196, 69, 45, 0.14);
+        border-bottom: 1px solid var(--line);
+        padding: 9px 16px;
+    }
+
+    .sheetbody {
+        font-family: var(--body);
+        font-size: 21px;
+        line-height: 1.35;
+        padding: 14px 16px;
+    }
+
+    .sheet .tbl {
+        padding: 0 16px;
+    }
+
+    .sheet .tr {
+        padding: 12px 0;
+    }
+
+    .sheet .tr:last-child {
+        border-bottom: none;
+    }
+
+    /* One raw line of a file */
+    .monoline {
+        font-family: var(--mono);
+        font-size: 16px;
+        line-height: 1.4;
+        color: var(--ink-soft);
+        background: rgba(28, 22, 18, 0.05);
+        border-left: 3px solid var(--tomato);
+        padding: 12px 14px;
+        margin-top: 14px;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    /* Small status chip */
+    .chip {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 3px 9px;
+        border: 1px solid var(--tomato);
+        color: var(--tomato);
+        border-radius: 2px;
+        white-space: nowrap;
+    }
+
+    .chip.plain {
+        border-color: var(--muted);
+        color: var(--muted);
+    }
+
+
+    /* Architecture diagram */
+    .arch {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    .arch .abox {
+        fill: rgba(28, 22, 18, 0.03);
+        stroke: var(--ink);
+        stroke-width: 1.5;
+    }
+
+    .arch .abox.soft {
+        fill: var(--tomato-soft);
+        stroke: var(--tomato);
+    }
+
+    .arch .azone {
+        fill: rgba(255, 255, 255, 0.55);
+        stroke: var(--muted);
+        stroke-width: 1;
+    }
+
+    .arch .atitle {
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 23px;
+        fill: var(--ink);
+    }
+
+    .arch .asub {
+        font-family: var(--body);
+        font-size: 17px;
+        fill: var(--ink-soft);
+    }
+
+    .arch .amono {
+        font-family: var(--mono);
+        font-size: 15px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        fill: var(--muted);
+    }
+
+    .arch .aarrow {
+        stroke: var(--tomato);
+        stroke-width: 2;
+        fill: none;
+        marker-end: url(#archArrow);
+    }
+
+    .arch .alabel {
+        font-family: var(--mono);
+        font-size: 14px;
+        letter-spacing: 0.06em;
+        fill: var(--tomato);
+    }
+
+    /* Card grid */
+    .cards {
+        display: grid;
+        gap: 14px;
+    }
+
+    .c2 { grid-template-columns: repeat(2, 1fr); }
+    .c3 { grid-template-columns: repeat(3, 1fr); }
+    .c4 { grid-template-columns: repeat(4, 1fr); }
+
+    .card {
+        border: 1px solid var(--line);
+        padding: 20px 22px;
+        background: rgba(28, 22, 18, 0.02);
+    }
+
+    .card.strong {
+        border-color: var(--tomato);
+        background: var(--tomato-soft);
+    }
+
+    .ck {
+        font-family: var(--mono);
+        font-size: 14px;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .cv {
+        margin-top: 9px;
+        font-family: var(--body);
+        font-size: 25px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .cd {
+        margin-top: 7px;
+        font-family: var(--body);
+        font-size: 18px;
+        font-weight: 400;
+        line-height: 1.32;
+        color: var(--ink-soft);
+    }
+
+    /* Larger cards for the closing slide */
+    .cards.big .card {
+        padding: 26px 24px;
+    }
+    .cards.stretch {
+        width: 100%;
+    }
+
+    /* Goal and boundary statement on the scope slide */
+    .lead {
+        margin-top: 14px;
+        font-family: var(--body);
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    /* Scope strip with small status chips */
+    .vol {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+    }
+
+    .vk {
+        font-family: var(--mono);
+        font-size: 14px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .chips {
+        margin-top: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .cards.big .cv {
+        font-size: 29px;
+        line-height: 1.25;
+    }
+
+    .cards.big .cd {
+        font-size: 19px;
+        margin-top: 10px;
+    }
+
+    /* Receipt-style closing total */
+    .total {
+        margin-top: 30px;
+        padding-top: 22px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 40px;
+    }
+
+    .total .tk {
+        font-family: var(--mono);
+        font-size: 14px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        white-space: nowrap;
+    }
+
+    .total .tv {
+        font-family: var(--display);
+        font-size: 29px;
+        font-weight: 700;
+        line-height: 1.25;
+        text-align: right;
+    }
+
+    /* Readability pass: bigger body type on the data and source slides */
+    .split.wide .sh {
+        font-size: 28px;
+    }
+
+    .split.wide .sl {
+        gap: 16px;
+    }
+
+    .split.wide .sl div {
+        font-size: 24px;
+        line-height: 1.4;
+    }
+
+    .split.wide .sl div::before {
+        top: 15px;
+        width: 12px;
+    }
+
+    /* Table groups as three blocks instead of a bullet list */
+    .groups {
+        margin-top: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .grp {
+        border-left: 3px solid var(--tomato);
+        padding-left: 18px;
+    }
+
+    .grp .gl {
+        font-family: var(--display);
+        font-weight: 500;
+        font-size: 23px;
+        line-height: 1.2;
+    }
+
+    .grp .gt {
+        margin-top: 6px;
+        font-family: var(--body);
+        font-size: 21px;
+        line-height: 1.35;
+        color: var(--ink-soft);
+    }
+
+    .stats.readable .sk {
+        font-size: 15px;
+    }
+
+    .stats.readable .sd {
+        font-size: 20px;
+        line-height: 1.35;
+    }
+
+    .cards.readable .cv {
+        font-size: 27px;
+    }
+
+    .cards.readable .cd {
+        font-size: 20px;
+        line-height: 1.38;
+    }
+
+    /* Two column split with a divider */
+    .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        margin-top: 4px;
+    }
+
+    .scol {
+        padding-right: 44px;
+    }
+
+    .scol + .scol {
+        padding-left: 44px;
+        padding-right: 0;
+        border-left: 1px solid var(--line);
+    }
+
+    .sh {
+        font-family: var(--display);
+        font-weight: 500;
+        font-size: 26px;
+        letter-spacing: -0.01em;
+    }
+
+    .sl {
+        margin-top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+    }
+
+    .sl div {
+        font-family: var(--body);
+        font-size: 21px;
+        line-height: 1.35;
+        padding-left: 22px;
+        position: relative;
+    }
+
+    .sl div::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 12px;
+        width: 10px;
+        height: 2px;
+        background: var(--tomato);
+    }
+
+    .code {
+        margin-top: 18px;
+        font-family: var(--mono);
+        font-size: 21px;
+        line-height: 1.5;
+        background: rgba(28, 22, 18, 0.05);
+        border-left: 3px solid var(--tomato);
+        padding: 14px 18px;
+        word-break: break-word;
+        white-space: pre-wrap;
+    }
+
+    /* Number band for the title slide */
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-top: 30px;
+        padding-top: 24px;
+        border-top: 1px solid var(--line);
+    }
+
+    .stat .sn {
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 46px;
+        line-height: 1;
+        color: var(--tomato);
+    }
+
+    .stat .sk {
+        margin-top: 10px;
+        font-family: var(--mono);
+        font-size: 14px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .stat .sd {
+        margin-top: 8px;
+        font-family: var(--body);
+        font-size: 18px;
+        line-height: 1.3;
+        color: var(--ink-soft);
+    }
+
+    /* Role matrix: screen by role */
+    .tbl.four .tr {
+        grid-template-columns: 1fr repeat(3, 170px);
+    }
+
+    .tbl.matrix .th,
+    .tbl.matrix .td {
+        text-align: center;
+    }
+
+    .tbl.matrix .th:first-child,
+    .tbl.matrix .td:first-child {
+        text-align: left;
+    }
+
+    /* Status chain */
+    /* Stage chain: five stages in a row, arrows between them */
+    .stages-chain {
+        align-items: stretch;
+        flex-wrap: nowrap;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .chain-note {
+        margin: 0 0 26px;
+        font-family: var(--mono);
+        font-size: 14px;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+    }
+
+    .stages-chain .arrow {
+        align-self: center;
+        font-size: 22px;
+    }
+
+    .snode {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding: 16px 16px 14px;
+        border: 1px solid var(--ink);
+        background: rgba(28, 22, 18, 0.04);
+    }
+
+    .snode.last {
+        border-color: var(--tomato);
+        background: var(--tomato-soft);
+    }
+
+    .snode .snum {
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 24px;
+        line-height: 1;
+        color: var(--tomato);
+    }
+
+    .snode .sname {
+        font-family: var(--display);
+        font-weight: 500;
+        font-size: 18px;
+        line-height: 1.25;
+    }
+
+    .snode .sdate {
+        font-family: var(--mono);
+        font-size: 15px;
+        line-height: 1.3;
+    }
+
+    .snode .sdur {
+        margin-top: auto;
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .chain {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .node {
+        font-family: var(--mono);
+        font-size: 20px;
+        padding: 9px 16px;
+        border: 1px solid var(--ink);
+        background: rgba(28, 22, 18, 0.04);
+    }
+
+    .node.end {
+        border-color: var(--tomato);
+        color: var(--tomato);
+        background: var(--tomato-soft);
+    }
+
+    .arrow {
+        font-family: var(--mono);
+        font-size: 20px;
+        color: var(--muted);
+    }
+
+    .route-label {
+        margin-bottom: 14px;
+    }
+
+    .chain-label {
+        margin-bottom: 12px;
+        font-family: var(--mono);
+        font-size: 14px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    /* Code and command block */
+    .cmd {
+        font-family: var(--mono);
+        font-size: 20px;
+        line-height: 1.55;
+        background: rgba(28, 22, 18, 0.05);
+        border-left: 3px solid var(--tomato);
+        padding: 16px 20px;
+        white-space: pre;
+    }
+
+    /* Footnote block, bottom of the ticket */
+    .pfoot {
+        position: absolute;
+        left: 72px;
+        right: 64px;
+        bottom: 40px;
+        display: flex;
+        gap: 48px;
+        align-items: flex-end;
+    }
+
+    .k {
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .v {
+        margin-top: 6px;
+        font-family: var(--body);
+        font-size: 21px;
+        font-weight: 600;
+    }
+
+    /* Round stamp in the corner */
+    .stamp {
+        position: absolute;
+        right: 60px;
+        bottom: 44px;
+        width: 158px;
+        height: 158px;
+        border: 3px solid var(--tomato);
+        border-radius: 50%;
+        color: var(--tomato);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-family: var(--mono);
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        line-height: 1.35;
+        text-transform: uppercase;
+        transform: rotate(-12deg);
+        animation: stamp 0.55s 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    /* ===========================================
+       TABLE VARIANTS
+       Two columns for narrow tables, three for
+       status mapping, tight for long lists.
+       =========================================== */
+    .tbl.two .tr { grid-template-columns: 268px 1fr; }
+    .tbl.three .tr { grid-template-columns: 220px 1fr 1fr; }
+
+    .tbl.tight .tr { padding: 10px 0; }
+    .tbl.tight .td { font-size: 20px; }
+    .tbl.tight .tr.head { padding-bottom: 8px; }
+
+    /* Footnote row that keeps clear of the stamp */
+    .pfoot.clear { right: 300px; }
+
+    /* Inline monospace for code identifiers inside body text */
+    .m {
+        font-family: var(--mono);
+        font-size: 0.9em;
+        letter-spacing: -0.01em;
+    }
+
+    /* Deadline window bar for the reception rule */
+    .dl { margin-top: 22px; }
+    .dlbar { position: relative; display: flex; height: 58px;
+        border: 1px solid var(--ink); }
+    .dlopen { flex: 0 0 34%; display: flex; align-items: center;
+        padding-left: 18px; font-family: var(--body); font-size: 20px;
+        font-weight: 700; color: var(--tomato); background: var(--tomato-soft); }
+    .dlshut { flex: 1 1 auto; display: flex; align-items: center;
+        padding-left: 18px; font-family: var(--body); font-size: 20px;
+        color: var(--muted); background: rgba(28, 22, 18, 0.04); }
+    .dltick { position: absolute; left: 34%; top: -9px; bottom: -9px;
+        width: 3px; background: var(--tomato); }
+    .dlmarks { display: grid; grid-template-columns: 34% 1fr; margin-top: 12px;
+        font-family: var(--body); font-size: 18px; color: var(--ink-soft); }
+    .dlmarks .dmark:first-child { text-align: right; padding-right: 14px; }
+    .dlmarks .dmark:last-child { text-align: right; }
+
+    /* Status cell: plain word plus the code it maps to */
+    .tbl.states .tr { grid-template-columns: 230px 1fr 300px 300px; }
+    .sc { font-weight: 700; font-size: 20px; }
+    .scode { font-family: var(--mono); font-size: 15px; color: var(--muted);
+        margin-left: 8px; }
+    .scol .lead + .tbl { margin-top: 18px; }
+
+    /* Highlighted note under a rule */
+    .note { margin-top: 22px; padding: 16px 20px;
+        border-left: 3px solid var(--tomato); background: rgba(196, 69, 45, 0.09);
+        font-family: var(--body); font-size: 22px; line-height: 1.35; }
+    .split.rules .lead { font-size: 30px; }
+    .split.rules .tbl.two .tr { padding: 14px 0; }
+    .split.rules .sl div { font-size: 22px; }
+    .split.rules .dlbar { height: 64px; }
+    .tbl.states + .cards { margin-top: 26px; }
+
+    /* ===========================================
+       REVEAL ANIMATION
+       =========================================== */
+    .reveal { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .d1 { animation-delay: 0.16s; }
+    .d2 { animation-delay: 0.26s; }
+    .d3 { animation-delay: 0.36s; }
+    .d4 { animation-delay: 0.46s; }
+    .d5 { animation-delay: 0.56s; }
+    .d6 { animation-delay: 0.66s; }
+    .d7 { animation-delay: 0.76s; }
+
+    @keyframes slip {
+        from { opacity: 0; transform: translateY(36px); }
+        to { opacity: 1; transform: none; }
+    }
+
+    @keyframes rise {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: none; }
+    }
+
+    @keyframes stamp {
+        from { opacity: 0; transform: rotate(-12deg) scale(1.35); }
+        to { opacity: 1; transform: rotate(-12deg) scale(1); }
+    }
+
+    /* ===========================================
+       DECK CHROME OUTSIDE THE STAGE
+       =========================================== */
+    .deck-controls {
+        position: fixed;
+        left: 50%;
+        bottom: 18px;
+        transform: translateX(-50%);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 0.12em;
+        color: rgba(244, 239, 228, 0.5);
+        user-select: none;
+    }
+
+    .deck-controls button {
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 0.1em;
+        color: rgba(244, 239, 228, 0.75);
+        background: rgba(244, 239, 228, 0.06);
+        border: 1px solid rgba(244, 239, 228, 0.18);
+        padding: 5px 11px;
+        cursor: pointer;
+    }
+
+    .deck-controls button:hover {
+        border-color: var(--tomato);
+        color: var(--tomato);
+    }
+
+    .track {
+        width: 190px;
+        height: 2px;
+        background: rgba(244, 239, 228, 0.16);
+    }
+
+    .fill {
+        height: 100%;
+        width: 0;
+        background: var(--tomato);
+        transition: width 0.25s ease;
+    }
+
+    /* ===========================================
+       INLINE EDITING
+       Hover the top-left corner or press E.
+       Ctrl+S saves to the file, localStorage keeps
+       the draft between reloads.
+       =========================================== */
+    .edit-hotzone {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 80px;
+        height: 80px;
+        z-index: 10000;
+        cursor: pointer;
+    }
+
+    .edit-toggle {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 10001;
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 0.1em;
+        color: rgba(244, 239, 228, 0.8);
+        background: rgba(20, 17, 14, 0.9);
+        border: 1px solid rgba(244, 239, 228, 0.22);
+        padding: 6px 12px;
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+    }
+
+    .edit-toggle.show,
+    .edit-toggle.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .edit-toggle.active {
+        border-color: var(--tomato);
+        color: var(--tomato);
+    }
+
+    body.editing [contenteditable="true"] {
+        outline: 1px dashed rgba(196, 69, 45, 0.55);
+        outline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport">
+    <main class="deck-stage" id="deckStage">
+      <!-- ============ SLIDE 01: TITLE ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Защита проекта</div>
+          <div class="rail-num">01</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
+            <span>Курсовой проект / 2026</span>
+            <span>01 / 15</span>
+          </div>
+          <h1 class="ptitle ed">CorpLunch</h1>
+          <p class="psub ed">Заказ офисного питания по каталогу Mealty: личный план сотрудника и сводный заказ отдела за одну дату поставки.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <div class="cards c3 reveal d1">
+              <div class="card strong">
+                <div class="ck">Что делает</div>
+                <div class="cv ed">Сотрудник собирает личный план</div>
+                <div class="cd ed">Меню Mealty на дату поставки и количество позиций. Цена подставляется из каталога, ручной ввод цены невозможен.</div>
+              </div>
+              <div class="card">
+                <div class="ck">Для кого</div>
+                <div class="cv ed">Сотрудник, закупки, администратор</div>
+                <div class="cd ed">Три роли с разными правами. Русский интерфейс, вход по учётке, одна база и один процесс.</div>
+              </div>
+              <div class="card">
+                <div class="ck">Чем закрыто</div>
+                <div class="cv ed">Полный цикл за 8-10 минут</div>
+                <div class="cd ed">От входа до отметки о размещении заказа у поставщика, без вмешательства разработчика.</div>
+              </div>
+            </div>
+            <div class="stats readable reveal d3">
+              <div class="stat">
+                <div class="sn ed">3</div>
+                <div class="sk">роли</div>
+                <div class="sd ed">Сотрудник, закупки, администратор</div>
+              </div>
+              <div class="stat">
+                <div class="sn ed">4</div>
+                <div class="sk">экрана</div>
+                <div class="sd ed">Каталог, сводка, статистика, управление</div>
+              </div>
+              <div class="stat">
+                <div class="sn ed">10</div>
+                <div class="sk">таблиц</div>
+                <div class="sd ed">PostgreSQL, 6 уникальностей, 5 индексов</div>
+              </div>
+              <div class="stat">
+                <div class="sn ed">21</div>
+                <div class="sk">операция</div>
+                <div class="sd ed">В HTTP-контракте, 17 путей</div>
+              </div>
+            </div>
+          </div>
+          <div class="pfoot clear">
+            <div>
+              <div class="k">Стек</div>
+              <div class="v ed">Python 3.12 / FastAPI / React / TypeScript / PostgreSQL</div>
+            </div>
+            <div>
+              <div class="k">Команда</div>
+              <div class="v ed">Бондарь / Пягай / Шишков</div>
+            </div>
+          </div>
+          <div class="stamp"><span>Готов<br>к защите</span></div>
+        </div>
+      </section>
+
+      <!-- ============ SLIDE 02: GOAL AND BOUNDARY ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Продукт</div>
+          <div class="rail-num">02</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
+            <span>Цель и граница</span>
+            <span>02 / 15</span>
+          </div>
+          <h2 class="ptitle ed">Что решаем и где останавливаемся</h2>
+          <p class="psub ed">Продукт отвечает за состав заказа и суммы по нему. Корзина поставщика остаётся ручной операцией.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <div class="split reveal d1">
+              <div class="scol">
+                <div class="sh ed">Цель</div>
+                <div class="lead ed">Обеспечить офис едой на дату поставки: сотрудник выбирает сам, закупщик получает готовый заказ дня.</div>
+                <div class="sl">
+                  <div class="ed">Цена подставляется из живого меню поставщика, ручного ввода нет.</div>
+                  <div class="ed">Состав, количество и суммы собираются из планов автоматически.</div>
+                  <div class="ed">Персональная разбивка по сотрудникам уходит в выгрузку закупкам.</div>
+                </div>
+              </div>
+              <div class="scol">
+                <div class="sh ed">Граница</div>
+                <div class="lead ed">Автоматизация заканчивается выгруженным файлом.</div>
+                <div class="sl">
+                  <div class="ed">Корзину поставщика система не трогает: позиции переносит и сверяет закупщик.</div>
+                  <div class="ed">Отметка о размещении - ручное действие закупщика.</div>
+                  <div class="ed">Приём закрывается для всех сотрудников в один момент, исключений нет.</div>
+                </div>
+              </div>
+            </div>
+            <div class="vol reveal d3">
+              <div class="vk">Объём продукта</div>
+              <div class="chips">
+                <span class="chip">Каталог</span>
+                <span class="chip">Планы сотрудников</span>
+                <span class="chip">Приём и закрытие</span>
+                <span class="chip">Живые цены</span>
+                <span class="chip">Сводка дня</span>
+                <span class="chip">Выгрузка CSV и XLSX</span>
+                <span class="chip">Статистика</span>
+                <span class="chip">Администрирование</span>
+              </div>
+            </div>
+          </div>
+          <div class="pfoot">
+            <div>
+              <div class="k">Кто пользуется</div>
+              <div class="v ed">Сотрудник, закупщик, администратор - по одной учётной записи в демо</div>
+            </div>
+            <div>
+              <div class="k">Демо-учётки</div>
+              <div class="v ed">employee, employee2, procurement, admin</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SLIDE 03: ROLES ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Продукт</div>
+          <div class="rail-num">03</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
+            <span>Роли и доступ</span>
+            <span>03 / 15</span>
+          </div>
+          <h2 class="ptitle ed">Три роли и границы доступа</h2>
+          <p class="psub ed">Права проверяет сервер в каждом обработчике, а не только интерфейс.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <div class="cards c3 reveal d1">
+              <div class="card">
+                <div class="ck">employee</div>
+                <div class="cv ed">Сотрудник</div>
+                <div class="cd ed">Свой план на дату поставки: выбор блюд и количества. Чужой план не открывает.</div>
+              </div>
+              <div class="card strong">
+                <div class="ck">procurement</div>
+                <div class="cv ed">Закупки</div>
+                <div class="cd ed">Сводка дня, меню, закрытие, выгрузка CSV и XLSX, статистика за период. Чужие планы не правит.</div>
+              </div>
+              <div class="card">
+                <div class="ck">admin</div>
+                <div class="cv ed">Администратор</div>
+                <div class="cd ed">Пользователи, отделы и настройки: время закрытия, город, квота снимков. Планы сотрудников не правит.</div>
+              </div>
+            </div>
+            <div class="tbl matrix four tight reveal d2" style="margin-top: 26px;">
+              <div class="tr head">
+                <div class="th">Экран</div>
+                <div class="th">employee</div>
+                <div class="th">procurement</div>
+                <div class="th">admin</div>
+              </div>
+              <div class="tr">
+                <div class="td"><span class="m">/catalog</span> меню и план</div>
+                <div class="td">+</div>
+                <div class="td">+</div>
+                <div class="td">+</div>
+              </div>
+              <div class="tr">
+                <div class="td"><span class="m">/orders</span> сводка дня</div>
+                <div class="td">-</div>
+                <div class="td">+</div>
+                <div class="td">+</div>
+              </div>
+              <div class="tr">
+                <div class="td"><span class="m">/stats</span> расходы</div>
+                <div class="td">-</div>
+                <div class="td">+</div>
+                <div class="td">+</div>
+              </div>
+              <div class="tr">
+                <div class="td"><span class="m">/admin</span> люди и настройки</div>
+                <div class="td">-</div>
+                <div class="td">-</div>
+                <div class="td">+</div>
+              </div>
+            </div>
+          </div>
+          <div class="pfoot">
+            <div>
+              <div class="k">Правило</div>
+              <div class="v ed">Чужой план не правит ни закупки, ни администратор</div>
+            </div>
+            <div>
+              <div class="k">Авторизация</div>
+              <div class="v ed">Только Bearer JWT, пароль хранится bcrypt-хешем</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SLIDE 04: END-TO-END PROCESS ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Процесс</div>
+          <div class="rail-num">04</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
+            <span>Сквозной процесс</span>
+            <span>04 / 15</span>
+          </div>
+          <h2 class="ptitle ed">Один цикл: от входа до размещения заказа</h2>
+          <p class="psub ed">У каждого шага есть владелец и артефакт. Разработчик в цикл не вмешивается.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <div class="chain-label">Семь шагов цикла</div>
+            <div class="chain reveal d1" style="margin-bottom: 10px;">
+              <div class="node">Вход</div>
+              <div class="arrow">&rarr;</div>
+              <div class="node">План</div>
+              <div class="arrow">&rarr;</div>
+              <div class="node">Дедлайн</div>
+              <div class="arrow">&rarr;</div>
+              <div class="node">Снимок</div>
+              <div class="arrow">&rarr;</div>
+              <div class="node">Сводка</div>
+              <div class="arrow">&rarr;</div>
+              <div class="node">Выгрузка</div>
+              <div class="arrow">&rarr;</div>
+              <div class="node end">Размещено</div>
+            </div>
+            <div class="rows compact">
+              <div class="row reveal d2">
+                <div class="rn">01</div>
+                <div>
+                  <div class="rw ed">Сотрудник входит под своей учётной записью</div>
+                  <div class="rd ed">Роль определяет, какие экраны и действия доступны.</div>
+                </div>
+                <div class="rside">вход</div>
+              </div>
+              <div class="row reveal d2">
+                <div class="rn">02</div>
+                <div>
+                  <div class="rw ed">Выбирает блюда и количество на дату поставки</div>
+                  <div class="rd ed">Цена подставляется из каталога, сценариев с ручным вводом цены нет.</div>
+                </div>
+                <div class="rside">план</div>
+              </div>
+              <div class="row reveal d3">
+                <div class="rn">03</div>
+                <div>
+                  <div class="rw ed">В назначенный момент приём закрывается</div>
+                  <div class="rd ed">Запрос правки плана после дедлайна возвращает 403.</div>
+                </div>
+                <div class="rside">дедлайн</div>
+              </div>
+              <div class="row reveal d4">
+                <div class="rn">04</div>
+                <div>
+                  <div class="rw ed">Система снимает снимок меню Mealty</div>
+                  <div class="rd ed">Действующая цена или признак отсутствия позиции. Отказ источника позиции не снимает.</div>
+                </div>
+                <div class="rside">снимок</div>
+              </div>
+              <div class="row reveal d5">
+                <div class="rn">05</div>
+                <div>
+                  <div class="rw ed">Закупки закрывают день, заказ собирается из планов</div>
+                  <div class="rd ed">Состав, количество и суммы считаются по всем планам сотрудников.</div>
+                </div>
+                <div class="rside">сводка</div>
+              </div>
+              <div class="row reveal d6">
+                <div class="rn">06</div>
+                <div>
+                  <div class="rw ed">Выгружается файл для закупок</div>
+                  <div class="rd ed">Блюдо, количество, сумма и персональная разбивка в CSV и XLSX.</div>
+                </div>
+                <div class="rside">выгрузка</div>
+              </div>
+              <div class="row reveal d6">
+                <div class="rn">07</div>
+                <div>
+                  <div class="rw ed">Закупщик переносит позиции в корзину Mealty</div>
+                  <div class="rd ed">Сверяет строки и итоги, отмечает размещение заказа. Повторная отметка ничего не меняет.</div>
+                </div>
+                <div class="rside">размещено</div>
+              </div>
+            </div>
+          </div>
+          <div class="pfoot">
+            <div>
+              <div class="k">Скорость</div>
+              <div class="v ed">Полный цикл на данных проекта - 8-10 минут</div>
+            </div>
+            <div>
+              <div class="k">Идемпотентность</div>
+              <div class="v ed">Повтор не меняет автора и время операции</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SLIDE 05: RULES ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Правила</div>
+          <div class="rail-num">05</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
+            <span>Правила цены и приёма</span>
+            <span>05 / 15</span>
+          </div>
+          <h2 class="ptitle ed">Два правила, которые держат день</h2>
+          <p class="psub ed">Цену и приём плана считает сервер. Человек ничего не вводит вручную.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <div class="split rules reveal d1">
+              <div class="scol">
+                <div class="sh ed">Правило цены</div>
+                <div class="lead ed">Одна цена от плана до счёта</div>
+                <div class="tbl two tight">
+                  <div class="tr head">
+                    <div class="th">Когда</div>
+                    <div class="th">Что видно</div>
+                  </div>
+                  <div class="tr">
+                    <div class="td ed">План открыт</div>
+                    <div class="td ed">Цену из меню. Из неё считается плановый итог.</div>
+                  </div>
+                  <div class="tr">
+                    <div class="td ed">Приём закрыт</div>
+                    <div class="td ed">Фактическую цену или отметку «нет в меню».</div>
+                  </div>
+                  <div class="tr">
+                    <div class="td ed">Счёт закупок</div>
+                    <div class="td ed">Только позиции, которые есть в меню.</div>
+                  </div>
+                </div>
+                <div class="note ed">Цена каталога и цена в плане хранятся отдельно: план помнит, сколько сотрудник видел в момент выбора.</div>
+              </div>
+              <div class="scol">
+                <div class="sh ed">Правило приёма</div>
+                <div class="lead ed">После дедлайна план не меняется</div>
+                <div class="dl">
+                  <div class="dlbar">
+                    <div class="dlopen">правка разрешена</div>
+                    <div class="dlshut">закрыто</div>
+                    <div class="dltick"></div>
+                  </div>
+                  <div class="dlmarks">
+                    <div class="dmark ed">дедлайн: D-1, 16:00</div>
+                    <div class="dmark ed">поставка: D</div>
+                  </div>
+                </div>
+                <div class="sl">
+                  <div class="ed">Дедлайн наступает за день до поставки в 16:00 по времени офиса.</div>
+                  <div class="ed">До дедлайна сотрудник правит свой план сам, без закупщика.</div>
+                  <div class="ed">После дедлайна сервер отвечает отказом на правку плана.</div>
+                  <div class="ed">Час дедлайна и часовой пояс настраиваются в админке.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pfoot">
+            <div>
+              <div class="k">Деньги</div>
+              <div class="v ed">Целые копейки на всём пути, округление один раз</div>
+            </div>
+            <div>
+              <div class="k">Проверка дедлайна</div>
+              <div class="v ed"><span class="m">now &lt; (D - 1 день) + cutoff_time</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SLIDE 06: STATUS MACHINES ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Правила</div>
+          <div class="rail-num">06</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
+            <span>Статусы</span>
+            <span>06 / 15</span>
+          </div>
+          <h2 class="ptitle ed">Что происходит с заказом за день</h2>
+          <p class="psub ed">Каждый шаг меняет ровно один статус. Назад не возвращаемся.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <div class="tbl states tight reveal d1">
+              <div class="tr head">
+                <div class="th">Момент</div>
+                <div class="th">Что происходит</div>
+                <div class="th">План сотрудника</div>
+                <div class="th">Заказ дня</div>
+              </div>
+              <div class="tr">
+                <div class="td ed">Сбор заявок</div>
+                <div class="td ed">Сотрудники выбирают блюда и правят свои планы.</div>
+                <div class="td"><span class="sc">Открыт</span><span class="scode">draft</span></div>
+                <div class="td"><span class="sc">Идёт сбор</span><span class="scode">collecting</span></div>
+              </div>
+              <div class="tr">
+                <div class="td ed">Приём закрыт</div>
+                <div class="td ed">Дедлайн прошёл, планы больше не меняются.</div>
+                <div class="td"><span class="sc">Закрыт</span><span class="scode">locked</span></div>
+                <div class="td"><span class="sc">Закрыт</span><span class="scode">locked</span></div>
+              </div>
+              <div class="tr">
+                <div class="td ed">Цены сняты</div>
+                <div class="td ed">Сервер подставил цены из меню поставщика.</div>
+                <div class="td"><span class="sc">С ценой</span><span class="scode">priced</span></div>
+                <div class="td"><span class="sc">Закрыт</span><span class="scode">locked</span></div>
+              </div>
+              <div class="tr">
+                <div class="td ed">План в заказе</div>
+                <div class="td ed">Планы сотрудников собраны в заказ дня.</div>
+                <div class="td"><span class="sc">В заказе</span><span class="scode">included_in_order</span></div>
+                <div class="td"><span class="sc">Закрыт</span><span class="scode">locked</span></div>
+              </div>
+              <div class="tr">
+                <div class="td ed">Файл выгружен</div>
+                <div class="td ed">Сформирован CSV или XLSX для закупщика.</div>
+                <div class="td"><span class="sc">В заказе</span><span class="scode">included_in_order</span></div>
+                <div class="td"><span class="sc">Выгружен</span><span class="scode">exported</span></div>
+              </div>
+              <div class="tr">
+                <div class="td ed">Заказ размещён</div>
+                <div class="td ed">Закупщик перенёс позиции в корзину поставщика.</div>
+                <div class="td"><span class="sc">В заказе</span><span class="scode">included_in_order</span></div>
+                <div class="td"><span class="sc">Размещён</span><span class="scode">placed</span></div>
+              </div>
+            </div>
+            <div class="cards c3 reveal d3">
+              <div class="card">
+                <div class="ck ed">Только вперёд</div>
+                <div class="cd ed">Статус не возвращается назад: план и заказ идут по своим цепочкам вперёд.</div>
+              </div>
+              <div class="card">
+                <div class="ck ed">Повтор безопасен</div>
+                <div class="cd ed">Повторное закрытие дня и повторная отметка о размещении дают тот же результат.</div>
+              </div>
+              <div class="card">
+                <div class="ck ed">План в заказе</div>
+                <div class="cd ed">Планы сотрудников попадают в заказ дня в момент закрытия приёма.</div>
+              </div>
+            </div>
+          </div>
+          <div class="pfoot">
+            <div>
+              <div class="k">Разница</div>
+              <div class="v ed">План - на сотрудника и дату, заказ - один на дату поставки</div>
+            </div>
+            <div>
+              <div class="k">Отказ</div>
+              <div class="v ed">Правка плана после дедлайна: 403</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SLIDE 07: ARCHITECTURE ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Архитектура</div>
+          <div class="rail-num">07</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
+            <span>Архитектура</span>
+            <span>07 / 15</span>
+          </div>
+          <h2 class="ptitle ed">Как связаны части системы</h2>
+          <p class="psub ed">Один процесс на сервере, одна база, четыре зоны ответственности. Внешний источник подключён отдельным поставщиком.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <svg class="arch" viewBox="0 0 1512 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема архитектуры: клиент, сервер, база данных и внешний источник меню">
+              <defs>
+                <marker id="archArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#c4452d"></path>
+                </marker>
+              </defs>
+
+              <rect class="abox soft" x="600" y="0" width="344" height="88"></rect>
+              <text class="atitle" x="622" y="32">Mealty</text>
+              <text class="asub" x="622" y="56">Публичная витрина меню</text>
+              <text class="asub" x="622" y="78">Снимок каталога 1-2 раза в день</text>
+              <path class="aarrow" d="M 790 88 L 790 194"></path>
+
+              <rect class="abox" x="0" y="150" width="300" height="292"></rect>
+              <text class="atitle" x="24" y="188">Клиент</text>
+              <text class="asub" x="24" y="214">React и TypeScript, 4 экрана</text>
+              <text class="amono" x="24" y="252">/catalog</text>
+              <text class="asub" x="140" y="252">меню и план</text>
+              <text class="amono" x="24" y="286">/orders</text>
+              <text class="asub" x="140" y="286">сводка дня</text>
+              <text class="amono" x="24" y="320">/stats</text>
+              <text class="asub" x="140" y="320">расходы</text>
+              <text class="amono" x="24" y="354">/admin</text>
+              <text class="asub" x="140" y="354">управление</text>
+              <text class="asub" x="24" y="396">Демо-режим: клиент</text>
+              <text class="asub" x="24" y="418">работает без сервера</text>
+
+              <path class="aarrow" d="M 300 296 L 420 296"></path>
+              <text class="alabel" x="308" y="284">JWT Bearer</text>
+
+              <rect class="abox" x="424" y="116" width="520" height="360"></rect>
+              <text class="atitle" x="446" y="152">Сервер: FastAPI</text>
+              <text class="asub" x="446" y="178">Один процесс, четыре зоны</text>
+
+              <rect class="azone" x="446" y="198" width="226" height="116"></rect>
+              <text class="amono" x="462" y="230">auth + users</text>
+              <text class="asub" x="462" y="258">Вход, роли, отделы</text>
+              <text class="asub" x="462" y="282">и настройки</text>
+
+              <rect class="azone" x="684" y="198" width="238" height="116"></rect>
+              <text class="amono" x="700" y="230">catalog + providers</text>
+              <text class="asub" x="700" y="258">Меню, снимок каталога</text>
+              <text class="asub" x="700" y="282">и внешний источник</text>
+
+              <rect class="azone" x="446" y="326" width="226" height="116"></rect>
+              <text class="amono" x="462" y="358">planning</text>
+              <text class="asub" x="462" y="386">Планы сотрудников</text>
+              <text class="asub" x="462" y="410">на дату поставки</text>
+
+              <rect class="azone" x="684" y="326" width="238" height="116"></rect>
+              <text class="amono" x="700" y="358">orders + stats</text>
+              <text class="asub" x="700" y="386">Сводка дня, выгрузка</text>
+              <text class="asub" x="700" y="410">и отчёты</text>
+
+              <path class="aarrow" d="M 948 296 L 1080 296"></path>
+              <text class="alabel" x="952" y="284">SQLAlchemy</text>
+
+              <rect class="abox" x="1084" y="150" width="300" height="292"></rect>
+              <text class="atitle" x="1108" y="188">PostgreSQL</text>
+              <text class="asub" x="1108" y="214">10 таблиц, 6 миграций Alembic</text>
+              <text class="asub" x="1108" y="252">Планы сотрудников и позиции</text>
+              <text class="asub" x="1108" y="286">Заказы дня и сводка</text>
+              <text class="asub" x="1108" y="320">Блюда, цены, пользователи</text>
+              <text class="asub" x="1108" y="354">Настройки офиса и квоты</text>
+              <text class="asub" x="1108" y="396">Деньги хранятся</text>
+              <text class="asub" x="1108" y="418">в целых копейках</text>
+            </svg>
+          </div>
+          <div class="pfoot">
+            <div>
+              <div class="k">Границы</div>
+              <div class="v ed">Каждая зона отвечает за свою часть и не знает про соседние</div>
+            </div>
+            <div>
+              <div class="k">Доступ</div>
+              <div class="v ed">Только Bearer JWT, пароль хранится bcrypt-хешем</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SLIDE 08: DEVELOPMENT PROCESS ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Разработка</div>
+          <div class="rail-num">08</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
+            <span>Процесс разработки</span>
+            <span>08 / 15</span>
+          </div>
+          <h2 class="ptitle ed">Как мы работали над проектом</h2>
+          <p class="psub ed">Пять этапов за девять недель: пять наращиваемых поставок.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <div class="chain-label route-label ed">Маршрут проекта по этапам</div>
+            <div class="chain stages-chain reveal d1">
+              <div class="snode">
+                <span class="snum">0</span>
+                <span class="sname ed">Каркас</span>
+                <span class="sdate">14.09 - 20.09</span>
+                <span class="sdur">1 неделя</span>
+              </div>
+              <div class="arrow">&rarr;</div>
+              <div class="snode">
+                <span class="snum">1</span>
+                <span class="sname ed">Каталог</span>
+                <span class="sdate">21.09 - 04.10</span>
+                <span class="sdur">2 недели</span>
+              </div>
+              <div class="arrow">&rarr;</div>
+              <div class="snode">
+                <span class="snum">2</span>
+                <span class="sname ed">Планирование</span>
+                <span class="sdate">05.10 - 18.10</span>
+                <span class="sdur">2 недели</span>
+              </div>
+              <div class="arrow">&rarr;</div>
+              <div class="snode">
+                <span class="snum">3</span>
+                <span class="sname ed">Закупки</span>
+                <span class="sdate">19.10 - 01.11</span>
+                <span class="sdur">2 недели</span>
+              </div>
+              <div class="arrow">&rarr;</div>
+              <div class="snode last">
+                <span class="snum">4</span>
+                <span class="sname ed">Статистика и защита</span>
+                <span class="sdate">02.11 - 16.11</span>
+                <span class="sdur">2 недели</span>
+              </div>
+            </div>
+            <div class="chain-note ed">Даты этапов плановые: важны длительности, а не числа.</div>
+            <div class="split reveal d2">
+              <div class="scol">
+                <div class="sh ed">Цикл работы</div>
+                <div class="sl">
+                  <div class="ed">Команда из трёх человек работает параллельно: у каждого своя зона кода.</div>
+                  <div class="ed">Начало этапа - планирование на 30-40 минут: что входит и как проверяем.</div>
+                  <div class="ed">Синхрон 2-3 раза в неделю: что сделано и что блокирует.</div>
+                  <div class="ed">Перед пушем - зелёный локальный запуск или pytest по своей зоне.</div>
+                  <div class="ed">Сделанную задачу отмечает автор в том же коммите, чужие пункты не закрывает.</div>
+                </div>
+              </div>
+              <div class="scol">
+                <div class="sh ed">Что видно в истории</div>
+                <div class="sl">
+                  <div class="ed">51 коммит за 80 дней: с 13 сентября по 2 декабря.</div>
+                  <div class="ed">Вклад по авторам: Бондарь 28 коммитов, Шишков 16, Пягай 7.</div>
+                  <div class="ed">Темы коммитов читаются как план: auth, каталог, план, закрытие, сводка, статистика.</div>
+                  <div class="ed">В конце этапа - обзор: прогон проверки по чек-листу.</div>
+                  <div class="ed">Готово, когда есть миграция и тесты, а контракт и документы совпадают с кодом.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pfoot">
+            <div>
+              <div class="k">Метод</div>
+              <div class="v ed">Итеративно-инкрементальная модель, облегчённый Scrum</div>
+            </div>
+            <div>
+              <div class="k">Поставка</div>
+              <div class="v ed">Каждый этап заканчивается рабочей версией в main</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SLIDE 09: DATA ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Данные</div>
+          <div class="rail-num">09</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
+            <span>Схема данных</span>
+            <span>09 / 15</span>
+          </div>
+          <h2 class="ptitle ed">Данные: десять таблиц в трёх группах</h2>
+          <p class="psub ed">PostgreSQL, шесть миграций Alembic. Деньги - целые копейки.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <div class="split wide reveal d1">
+              <div class="scol">
+                <div class="sh ed">Три группы таблиц</div>
+                <div class="groups">
+                  <div class="grp">
+                    <div class="gl ed">Справочники</div>
+                    <div class="gt ed">отделы, пользователи, настройки офиса</div>
+                  </div>
+                  <div class="grp">
+                    <div class="gl ed">Каталог</div>
+                    <div class="gt ed">блюда, история цен, журнал снимков</div>
+                  </div>
+                  <div class="grp">
+                    <div class="gl ed">Работа дня</div>
+                    <div class="gt ed">планы сотрудников, позиции планов, заказ дня и его позиции</div>
+                  </div>
+                </div>
+              </div>
+              <div class="scol">
+                <div class="sh ed">Правила уникальности</div>
+                <div class="sl">
+                  <div class="ed">Один план сотрудника на дату поставки: пара пользователя и даты уникальна.</div>
+                  <div class="ed">Блюдо опознаётся парой источника и внешнего идентификатора.</div>
+                  <div class="ed">Позиция плана уникальна в паре план и блюдо.</div>
+                  <div class="ed">Заказ на дату поставки существует в единственном числе.</div>
+                </div>
+              </div>
+            </div>
+            <div class="stats reveal d3">
+              <div class="stat">
+                <div class="sn ed">10</div>
+                <div class="sk">таблиц</div>
+                <div class="sd ed">Три группы: справочники, каталог, работа дня</div>
+              </div>
+              <div class="stat">
+                <div class="sn ed">6</div>
+                <div class="sk">миграций</div>
+                <div class="sd ed">Каждая едет в том же изменении, что и код</div>
+              </div>
+              <div class="stat">
+                <div class="sn ed">6</div>
+                <div class="sk">уникальностей</div>
+                <div class="sd ed">План, заказ, блюдо и человек не задваиваются</div>
+              </div>
+              <div class="stat">
+                <div class="sn ed">0</div>
+                <div class="sk">дробных сумм</div>
+                <div class="sd ed">Деньги хранятся в целых копейках</div>
+              </div>
+            </div>
+          </div>
+          <div class="pfoot">
+            <div>
+              <div class="k">Схема</div>
+              <div class="v ed">Каждое изменение приезжает миграцией Alembic, ручной SQL на общей базе запрещён</div>
+            </div>
+            <div>
+              <div class="k">Заказ дня</div>
+              <div class="v ed">Собирается из планов сотрудников, цена берётся из снимка каталога</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SLIDE 10: MEALTY ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Mealty</div>
+          <div class="rail-num">10</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
+            <span>Источник каталога</span>
+            <span>10 / 15</span>
+          </div>
+          <h2 class="ptitle ed">Mealty: только публичная витрина</h2>
+          <p class="psub ed">Парсер читает витрину и приводит блюда к общей форме. Код парсера изолирован в одном файле.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <div class="split wide reveal d1">
+              <div class="scol">
+                <div class="sh ed">Как снимаем меню</div>
+                <div class="sl">
+                  <div class="ed">Читаем публичную витрину Mealty как обычную страницу.</div>
+                  <div class="ed">Снимок каталога один-два раза в сутки плюс ручное обновление закупками.</div>
+                  <div class="ed">Цена читается из карточки и округляется до копеек ровно один раз.</div>
+                  <div class="ed">Код парсера изолирован в одном файле, селекторы страницы живут только там.</div>
+                </div>
+              </div>
+              <div class="scol">
+                <div class="sh ed">Чего не делаем</div>
+                <div class="sl">
+                  <div class="ed">Не ходим в корзину, кабинет и оформление заказа. Вход в Mealty запрещён.</div>
+                  <div class="ed">Тесты парсера идут по локальной HTML-фикстуре, а не по сети.</div>
+                  <div class="ed">В CI запросов к mealty.ru нет.</div>
+                  <div class="ed">Сбой источника оставляет прежний каталог целиком: сеть отличается от снятия позиции.</div>
+                </div>
+              </div>
+            </div>
+            <div class="cards c3 readable reveal d3" style="margin-top: 34px;">
+              <div class="card">
+                <div class="ck">Витрина</div>
+                <div class="cv ed">Публичный каталог</div>
+                <div class="cd ed">Без входа, без корзины и без оформления заказа</div>
+              </div>
+              <div class="card">
+                <div class="ck">Расписание</div>
+                <div class="cv ed">1-2 снимка в сутки</div>
+                <div class="cd ed">Плюс ручное обновление, которое запускает закупка</div>
+              </div>
+              <div class="card">
+                <div class="ck">При сбое</div>
+                <div class="cv ed">Каталог остаётся прежним</div>
+                <div class="cd ed">В журнал снимков уходит предупреждение о сбое</div>
+              </div>
+            </div>
+          </div>
+          <div class="pfoot">
+            <div>
+              <div class="k">Устойчивость</div>
+              <div class="v ed">День закрывается по последнему успешному снимку</div>
+            </div>
+            <div>
+              <div class="k">Квота</div>
+              <div class="v ed">Превышение дневной квоты снимков даёт отказ</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SLIDE 11: EXPORT ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Выгрузка</div>
+          <div class="rail-num">11</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
+            <span>Выгрузка заказа</span>
+            <span>11 / 15</span>
+          </div>
+          <h2 class="ptitle ed">CSV и XLSX с персональной разбивкой</h2>
+          <p class="psub ed">Файл открывается в Excel без подготовки. Суммы в файле остаются целыми копейками.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <div class="split reveal d1">
+              <div class="scol">
+                <div class="sh ed">CSV: одна таблица, пять колонок</div>
+                <div class="monoline">external_id,name,qty,unit_price_kopecks,line_total_kopecks</div>
+                <div class="tbl two tight" style="margin-top: 14px;">
+                  <div class="tr head">
+                    <div class="th">колонка</div>
+                    <div class="th">что в ней</div>
+                  </div>
+                  <div class="tr">
+                    <div class="td mono">external_id</div>
+                    <div class="td ed">идентификатор блюда у поставщика</div>
+                  </div>
+                  <div class="tr">
+                    <div class="td mono">name</div>
+                    <div class="td ed">название блюда</div>
+                  </div>
+                  <div class="tr">
+                    <div class="td mono">qty</div>
+                    <div class="td ed">количество порций</div>
+                  </div>
+                  <div class="tr">
+                    <div class="td mono">unit_price_kopecks</div>
+                    <div class="td ed">цена за единицу в копейках</div>
+                  </div>
+                  <div class="tr">
+                    <div class="td mono">line_total_kopecks</div>
+                    <div class="td ed">сумма позиции в копейках</div>
+                  </div>
+                </div>
+                <div class="sl" style="margin-top: 16px;">
+                  <div class="ed">Одна строка - одна агрегированная позиция по блюду.</div>
+                  <div class="ed">Разделитель - запятая, кодировка с BOM: Excel открывает файл без подготовки.</div>
+                </div>
+              </div>
+              <div class="scol">
+                <div class="sh ed">XLSX: в одном файле два листа</div>
+                <div class="sheet">
+                  <div class="sheetcap">Лист 1 - Блюда</div>
+                  <div class="sheetbody ed">Те же пять колонок, что в CSV. Одна строка - одна позиция по блюду.</div>
+                </div>
+                <div class="sheet">
+                  <div class="sheetcap">Лист 2 - По сотрудникам</div>
+                  <div class="tbl two tight">
+                    <div class="tr">
+                      <div class="td mono">user_id</div>
+                      <div class="td ed">идентификатор сотрудника</div>
+                    </div>
+                    <div class="tr">
+                      <div class="td mono">full_name</div>
+                      <div class="td ed">имя сотрудника</div>
+                    </div>
+                    <div class="tr">
+                      <div class="td mono">department_name</div>
+                      <div class="td ed">название отдела</div>
+                    </div>
+                    <div class="tr">
+                      <div class="td mono">actual_total_kopecks</div>
+                      <div class="td ed">сумма сотрудника в копейках</div>
+                    </div>
+                    <div class="tr">
+                      <div class="td mono">unavailable_count</div>
+                      <div class="td ed">число снятых позиций</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="sl" style="margin-top: 16px;">
+                  <div class="ed">До закрытия дня выгрузка недоступна, сервер отвечает отказом.</div>
+                  <div class="ed">Отметка о размещении заказа ставится отдельным действием и в файл не попадает.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pfoot">
+            <div>
+              <div class="k">Кто выгружает</div>
+              <div class="v ed">Роль procurement, дата поставки в формате YYYY-MM-DD</div>
+            </div>
+            <div>
+              <div class="k">Имя файла</div>
+              <div class="v ed">corplunch-YYYY-MM-DD.csv или .xlsx</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SLIDE 12: QUALITY ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Качество</div>
+          <div class="rail-num">12</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
+            <span>Проверки</span>
+            <span>12 / 15</span>
+          </div>
+          <h2 class="ptitle ed">Тесты, стенд и чек-листы приёмки</h2>
+          <p class="psub ed">Проверки идут по локальной HTML-фикстуре. Обращений к mealty.ru в тестах и CI нет.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <div class="cards c4 big reveal d1">
+              <div class="card strong">
+                <div class="ck">backend</div>
+                <div class="cv ed">24 модуля pytest</div>
+                <div class="cd ed">Парсер, планы, закрытие, сводка, выгрузка, статистика и квота.</div>
+              </div>
+              <div class="card">
+                <div class="ck">frontend</div>
+                <div class="cv ed">8 юнит-файлов</div>
+                <div class="cd ed">Клиент API, форматирование, демо-режим, страницы каталога и админки.</div>
+              </div>
+              <div class="card">
+                <div class="ck">e2e</div>
+                <div class="cv ed">12 сценариев Playwright</div>
+                <div class="cd ed">Пять сценариев в CI и семь живых проверок стенда: вход, планы, закрытие, сводка.</div>
+              </div>
+              <div class="card">
+                <div class="ck">приёмка</div>
+                <div class="cv ed">63 пункта в 6 разделах</div>
+                <div class="cd ed">Вход и роли, каталог и план, закрытие и сводка, статистика, администрирование, вёрстка.</div>
+              </div>
+            </div>
+            <div class="split reveal d3" style="margin-top: 26px;">
+              <div class="scol">
+                <div class="sh ed">Стенд защиты</div>
+                <div class="sl" style="margin-top: 14px;">
+                  <div class="ed">Отдельный проект Compose: своя база на порту 15433, API на 18001.</div>
+                  <div class="ed">При старте применяются миграции, грузятся четыре демо-учётки и каталог из HTML-фикстуры.</div>
+                  <div class="ed">Фоновая задача выключена: цены меняет только ручной снимок.</div>
+                </div>
+              </div>
+              <div class="scol">
+                <div class="sh ed">Готово, когда выполнено</div>
+                <div class="sl" style="margin-top: 14px;">
+                  <div class="ed">Схема поменялась - приехала миграция Alembic.</div>
+                  <div class="ed">Есть тесты, чек-лист приёмки или явный ручной шаг.</div>
+                  <div class="ed">HTTP-контракт и документы совпадают с кодом.</div>
+                  <div class="ed">docker compose up поднимается с нуля.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pfoot">
+            <div>
+              <div class="k">CI</div>
+              <div class="v ed">Линт, тесты и сборка фронтенда, pytest на PostgreSQL 16</div>
+            </div>
+            <div>
+              <div class="k">Запуск стенда</div>
+              <div class="v ed">docker compose up --build, затем seed-users и sync-from-fixture</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SLIDE 14: TEAM ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Команда</div>
+          <div class="rail-num">13</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
+            <span>Команда и ответственность</span>
+            <span>13 / 15</span>
+          </div>
+          <h2 class="ptitle ed">Три человека, три роли</h2>
+          <p class="psub ed">Backend ведут двое, web - один. Проверки делятся по зонам, чужое не трогаем.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <div class="cards c3 reveal d1">
+              <div class="card strong">
+                <div class="ck">Бондарь</div>
+                <div class="cv ed">ПМ, ТМ Backend</div>
+                <div class="cd ed">Ядро кода, backend, общие решения проекта, ревью чужого кода.</div>
+              </div>
+              <div class="card">
+                <div class="ck">Пягай</div>
+                <div class="cv ed">ТМ Тех-писатели</div>
+                <div class="cd ed">Каталог Mealty и формат выгрузки, CLI, вход и админка, серверные тесты. Backend.</div>
+              </div>
+              <div class="card">
+                <div class="ck">Шишков</div>
+                <div class="cv ed">ТМ Frontend, ТМ QA</div>
+                <div class="cd ed">Эскиз web, экраны, чек-листы приёмки, HTML-фикстура, Playwright и юниты.</div>
+              </div>
+            </div>
+            <div class="tbl three reveal d2" style="margin-top: 22px;">
+              <div class="tr head">
+                <div class="th">кто</div>
+                <div class="th">разделы набора</div>
+                <div class="th">чем проверяет</div>
+              </div>
+              <div class="tr">
+                <div class="td strong">Бондарь</div>
+                <div class="td ed">HTTP-контракт, схема базы, эскиз backend</div>
+                <div class="td ed">pytest по своей зоне и ревью чужого кода</div>
+              </div>
+              <div class="tr">
+                <div class="td strong">Пягай</div>
+                <div class="td ed">Каталог Mealty, формат выгрузки, документация</div>
+                <div class="td ed">совпадение документации с кодом и серверные тесты</div>
+              </div>
+              <div class="tr">
+                <div class="td strong">Шишков</div>
+                <div class="td ed">Эскиз web, чек-листы приёмки, экраны</div>
+                <div class="td ed">юниты, Playwright и чек-лист приёмки</div>
+              </div>
+            </div>
+          </div>
+          <div class="pfoot">
+            <div>
+              <div class="k">Метод</div>
+              <div class="v ed">Облегчённый Scrum, инкремент - этап работ</div>
+            </div>
+            <div>
+              <div class="k">Оценка</div>
+              <div class="v ed">5 этапов, около 9 недель, 8-12 часов в неделю на человека</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SLIDE 15: OUT OF SCOPE ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Границы</div>
+          <div class="rail-num">14</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
+            <span>Вне MVP</span>
+            <span>14 / 15</span>
+          </div>
+          <h2 class="ptitle ed">Что осталось за рамками MVP</h2>
+          <p class="psub ed">Осознанные ограничения. Каждое зафиксировано в документации как граница продукта.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <div class="rows compact">
+              <div class="row reveal d1">
+                <div class="rn">01</div>
+                <div>
+                  <div class="rw ed">Автозаказ и корзина mealty.ru</div>
+                  <div class="rd ed">Размещение заказа остаётся ручной операцией закупщика.</div>
+                </div>
+                <div class="rside">ручной перенос</div>
+              </div>
+              <div class="row reveal d2">
+                <div class="rn">02</div>
+                <div>
+                  <div class="rw ed">Оплата и биллинг</div>
+                  <div class="rd ed">Суммы считаются и выгружаются, но деньги не списываются.</div>
+                </div>
+                <div class="rside">вне продукта</div>
+              </div>
+              <div class="row reveal d3">
+                <div class="rn">03</div>
+                <div>
+                  <div class="rw ed">Второй поставщик еды</div>
+                  <div class="rd ed">Интерфейс FoodProvider остаётся, реализован один источник.</div>
+                </div>
+                <div class="rside">один источник</div>
+              </div>
+              <div class="row reveal d4">
+                <div class="rn">04</div>
+                <div>
+                  <div class="rw ed">Мобильное приложение и SSO</div>
+                  <div class="rd ed">Только веб-приложение и вход по учётке.</div>
+                </div>
+                <div class="rside">только веб</div>
+              </div>
+              <div class="row reveal d5">
+                <div class="rn">05</div>
+                <div>
+                  <div class="rw ed">Согласование плана руководителем</div>
+                  <div class="rd ed">План сотрудника закрывается по времени, а не по визе руководителя.</div>
+                </div>
+                <div class="rside">вне ролей</div>
+              </div>
+              <div class="row reveal d6">
+                <div class="rn">06</div>
+                <div>
+                  <div class="rw ed">Экран правки чужого плана</div>
+                  <div class="rd ed">Ни закупки, ни администратор не правят чужие планы.</div>
+                </div>
+                <div class="rside">вне ролей</div>
+              </div>
+            </div>
+          </div>
+          <div class="pfoot">
+            <div>
+              <div class="k">Что это</div>
+              <div class="v ed">Ограничения по продукту, а не по времени</div>
+            </div>
+            <div>
+              <div class="k">Не входит</div>
+              <div class="v ed">Kubernetes и микросервисы</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SLIDE 16: RESULT ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Итог</div>
+          <div class="rail-num">15</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
+            <span>Итог</span>
+            <span>15 / 15</span>
+          </div>
+          <h2 class="ptitle ed">Что мы защищаем</h2>
+          <p class="psub ed">Продукт работает целиком, требования закрыты, стенд поднимается с нуля одной командой.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <div class="cards c4 big reveal d1">
+              <div class="card strong">
+                <div class="ck">полный цикл</div>
+                <div class="cv ed">8-10 минут</div>
+                <div class="cd ed">От входа до отметки о размещении заказа, без разработчика в цикле.</div>
+              </div>
+              <div class="card">
+                <div class="ck">цена</div>
+                <div class="cv ed">0 ручных вводов</div>
+                <div class="cd ed">Цена приходит из каталога и считается на сервере в копейках.</div>
+              </div>
+              <div class="card">
+                <div class="ck">данные</div>
+                <div class="cv ed">10 таблиц, 6 миграций</div>
+                <div class="cd ed">PostgreSQL, Alembic, целые копейки в каждой денежной сумме.</div>
+              </div>
+              <div class="card">
+                <div class="ck">роли</div>
+                <div class="cv ed">3 роли, 4 экрана</div>
+                <div class="cd ed">Каталог, сводка, статистика, администрирование плюс вход.</div>
+              </div>
+            </div>
+            <div class="total reveal d3">
+              <div class="tk">Итог защиты</div>
+              <div class="tv ed">Продукт, документация и стенд готовы сегодня</div>
+            </div>
+          </div>
+          <div class="pfoot clear">
+            <div>
+              <div class="k">Стенд</div>
+              <div class="v ed"><span class="m">docker compose up --build</span> поднимает db, api и web</div>
+            </div>
+            <div>
+              <div class="k">Документация</div>
+              <div class="v ed">Профиль, эскизы, спецификация, HTTP-контракт, чек-листы приёмки</div>
+            </div>
+          </div>
+          <div class="stamp"><span>Спасибо<br>за внимание</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="deck-controls">
+    <button id="prevBtn" type="button" type="button">←</button>
+    <div class="track"><div class="fill" id="progressFill"></div></div>
+    <span id="counter">01 / 15</span>
+    <button id="nextBtn" type="button">→</button>
+  </div>
+
+  <div class="edit-hotzone" id="editHotzone"></div>
+  <button class="edit-toggle" id="editToggle" type="button">РЕДАКТИРОВАТЬ</button>
+
+  <script>
+    /* ===========================================
+       SLIDE PRESENTATION CONTROLLER
+       =========================================== */
+    class SlidePresentation {
+        constructor() {
+            this.slides = Array.from(document.querySelectorAll(".slide"));
+            this.stage = document.getElementById("deckStage");
+            this.current = 0;
+            this.setupStageScale();
+            this.setupKeyboardNav();
+            this.setupTouchNav();
+            this.setupControls();
+            const target = parseInt(window.location.hash.replace("#", ""), 10);
+            this.showSlide(Number.isFinite(target) && target >= 1 ? target - 1 : 0);
+        }
+
+        /* Scale the whole 1920x1080 stage to the window. */
+        setupStageScale() {
+            const scale = () => {
+                const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                const x = (window.innerWidth - 1920 * factor) / 2;
+                const y = (window.innerHeight - 1080 * factor) / 2;
+                this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+            };
+            scale();
+            window.addEventListener("resize", scale);
+        }
+
+        setupKeyboardNav() {
+            document.addEventListener("keydown", (event) => {
+                if (document.body.classList.contains("editing") && event.target.isContentEditable) return;
+                switch (event.key) {
+                    case "ArrowRight":
+                    case "PageDown":
+                    case " ":
+                        event.preventDefault();
+                        this.next();
+                        break;
+                    case "ArrowLeft":
+                    case "PageUp":
+                        event.preventDefault();
+                        this.prev();
+                        break;
+                    case "Home":
+                        this.showSlide(0);
+                        break;
+                    case "End":
+                        this.showSlide(this.slides.length - 1);
+                        break;
+                    default:
+                        break;
+                }
+            });
+        }
+
+        setupTouchNav() {
+            let startX = 0;
+            document.addEventListener("touchstart", (event) => {
+                startX = event.changedTouches[0].clientX;
+            }, { passive: true });
+            document.addEventListener("touchend", (event) => {
+                const delta = event.changedTouches[0].clientX - startX;
+                if (Math.abs(delta) > 60) {
+                    if (delta < 0) this.next();
+                    else this.prev();
+                }
+            }, { passive: true });
+        }
+
+        setupControls() {
+            document.getElementById("prevBtn").addEventListener("click", () => this.prev());
+            document.getElementById("nextBtn").addEventListener("click", () => this.next());
+        }
+
+        showSlide(index) {
+            this.current = Math.max(0, Math.min(index, this.slides.length - 1));
+            this.slides.forEach((slide, i) => {
+                const active = i === this.current;
+                slide.classList.toggle("active", active);
+                slide.classList.toggle("visible", active);
+            });
+            const total = String(this.slides.length).padStart(2, "0");
+            document.getElementById("counter").textContent =
+                String(this.current + 1).padStart(2, "0") + " / " + total;
+            document.getElementById("progressFill").style.width =
+                ((this.current + 1) / this.slides.length) * 100 + "%";
+            /* Keep the address in sync so a slide can be linked directly. */
+            try {
+                history.replaceState(null, "", "#" + (this.current + 1));
+            } catch (error) {
+                /* file:// origins do not allow history updates */
+            }
+        }
+
+        next() { this.showSlide(this.current + 1); }
+        prev() { this.showSlide(this.current - 1); }
+    }
+
+    /* ===========================================
+       INLINE EDITOR
+       Toggle with E or the corner button, click any
+       highlighted text to change it, Ctrl+S to save.
+       =========================================== */
+    class InlineEditor {
+        constructor(deck) {
+            this.deck = deck;
+            this.toggle = document.getElementById("editToggle");
+            this.hotzone = document.getElementById("editHotzone");
+            this.key = "corplunch-deck-edits";
+            this.active = false;
+            this.bind();
+            this.restore();
+        }
+
+        bind() {
+            let timer = null;
+            const show = () => {
+                this.toggle.classList.add("show");
+            };
+            const hide = () => {
+                timer = setTimeout(() => {
+                    if (!this.active) this.toggle.classList.remove("show");
+                }, 400);
+            };
+            this.hotzone.addEventListener("mouseenter", show);
+            this.hotzone.addEventListener("mouseleave", hide);
+            this.toggle.addEventListener("mouseenter", () => clearTimeout(timer));
+            this.toggle.addEventListener("mouseleave", hide);
+            this.toggle.addEventListener("click", () => this.toggleMode());
+            document.addEventListener("keydown", (event) => {
+                if (event.key.toLowerCase() === "e" && !event.target.isContentEditable) {
+                    this.toggleMode();
+                }
+                if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+                    event.preventDefault();
+                    this.save();
+                }
+            });
+        }
+
+        toggleMode() {
+            this.active = !this.active;
+            document.body.classList.toggle("editing", this.active);
+            this.toggle.classList.toggle("active", this.active);
+            this.toggle.textContent = this.active ? "ГОТОВО" : "РЕДАКТИРОВАТЬ";
+            document.querySelectorAll(".ed").forEach((node) => {
+                node.setAttribute("contenteditable", this.active ? "true" : "false");
+            });
+        }
+
+        save() {
+            const data = {};
+            document.querySelectorAll(".ed").forEach((node, i) => {
+                data[i] = node.innerHTML;
+            });
+            try {
+                localStorage.setItem(this.key, JSON.stringify(data));
+            } catch (error) {
+                /* storage may be blocked, the file download still works */
+            }
+            const blob = new Blob(["<!DOCTYPE html>\n" + document.documentElement.outerHTML], {
+                type: "text/html",
+            });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "corplunch-defense.html";
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        restore() {
+            try {
+                const raw = localStorage.getItem(this.key);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                document.querySelectorAll(".ed").forEach((node, i) => {
+                    if (data[i] !== undefined) node.innerHTML = data[i];
+                });
+            } catch (error) {
+                /* ignore a broken draft */
+            }
+        }
+    }
+
+    const deck = new SlidePresentation();
+    new InlineEditor(deck);
+  </script>
+</body>
+</html>
