@@ -343,10 +343,10 @@ gantt
   - `GET /api/stats/summary`: копейки, фильтр `department_id`, доступ закупок и админа.
   - Приёмка по [demo.md](demo.md) этот тест не заменяет.
 
-- [ ] **Приёмка**
+- [x] **Приёмка**
   - Прогнать сценарий [demo.md](demo.md) как тимлид: compose с нуля, seed, sync-from-fixture, cutoff кнопкой, сводка, stats. Дыры в ядре чинить самому; UI/docs — эскалация Шишкову/Пягаю.
 
-- [ ] **Стабильный compose**
+- [x] **Стабильный compose**
   - Свежий `docker compose up --build` на чистой машине/томах. Нет ручных SQL и секретов в git.
 
 ### Пягай
