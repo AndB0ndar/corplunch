@@ -1,144 +1,223 @@
-# AGENTS.md — CorpLunch
+# AGENTS.md - CorpLunch
 
-**Prioritize retrieval-led reasoning over pretrained-knowledge-led reasoning.** This file is the always-on digest (stack, conventions, invariants). It is enough for most edits — **do not** read every file under `docs/` at session start.
+**Опирайся на файлы репозитория, а не на память о проекте.** Этот файл -
+постоянная шпаргалка: стек, конвенции, инварианты. Для большинства правок
+читать все документы не нужно.
 
-When a project-specific fact is needed (endpoint shape, cutoff math, selector, UI copy), open **only** the matching file from the lookup index below instead of guessing from training data. Examples: parser work → `docs/mealty.md`; HTTP change → `docs/api.md`. If this file already states the invariant (kopecks, Bearer JWT, cutoff default), do not re-read the longer doc unless you are changing that contract. If docs and prior knowledge disagree, docs win. If a fact is not in the repo, say so instead of filling gaps.
+Когда нужна проектная деталь (форма запроса, формула дедлайна, селектор,
+текст интерфейса), открывай **только** нужный файл из индекса ниже. Примеры:
+работа с парсером -> `docs/04-spec/specs/mealty-catalog.md`; изменение HTTP ->
+`docs/04-spec/specs/api.md`. Если факт записан здесь, длинный документ не
+открывай, пока не меняешь сам контракт. Код и документы важнее памяти. Факта
+нет в репозитории - скажи об этом вместо догадки.
 
-Course project: office lunch ordering. Repo and code name: `corplunch`. Employees plan meals from the [Mealty](https://www.mealty.ru) catalog; on delivery day the system builds a consolidated office order at **live site prices**. Placing the order on Mealty stays manual.
+Учебный проект: заказ офисного питания. Код и репозиторий - `corplunch`.
+Сотрудник собирает личный план на дату поставки из каталога Mealty. В день
+поставки система собирает сводный заказ по живым ценам сайта. Размещение
+заказа на Mealty остаётся ручной операцией.
 
-Application code is not implemented yet. Implement the contract in `docs/`; do not invent a different domain.
+Код реализован. Базовая линия набора документов - коммит `8ab34bc` от
+2026-12-01. Набор описывает код на этой линии.
 
-## Lookup index
+## Индекс документов
 
-Fetch a file only when the current task needs it. Do not preload this list.
-
-| Topic | File |
+| Тема | Файл |
 |------|------|
-| Goals and MVP boundaries | [docs/vision.md](docs/vision.md) |
-| Modules, packages, Compose | [docs/architecture.md](docs/architecture.md) |
-| Tables, statuses, price rule | [docs/data-model.md](docs/data-model.md) |
-| HTTP contract | [docs/api.md](docs/api.md) |
-| Roles and cutoff | [docs/roles.md](docs/roles.md) |
-| Mealty parser | [docs/mealty.md](docs/mealty.md) |
-| Screens and UI copy | [docs/ui.md](docs/ui.md) |
-| Who writes what | [docs/team.md](docs/team.md) |
-| Stages 0–4 | [docs/sprints.md](docs/sprints.md) |
-| Tests | [docs/tests.md](docs/tests.md) |
-| Процесс и DoD | [docs/process.md](docs/process.md) |
-| Defense demo | [docs/demo.md](docs/demo.md) |
-| Run, seed, stack | [README.md](README.md) |
+| Продукт, роли, разрез, процесс | `docs/00-profile.md` |
+| Цель, границы, требования, работы | `docs/02-general-sketch.md` |
+| Эскиз компонента backend | `docs/03-sketch-components/ek-backend.md` |
+| Эскиз компонента web | `docs/03-sketch-components/ek-web.md` |
+| Связи и словарь типов | `docs/04-spec/spec.md` |
+| HTTP-контракт | `docs/04-spec/specs/api.md` |
+| Токен и заголовок авторизации | `docs/04-spec/specs/jwt.md` |
+| Таблицы, статусы, правило цены | `docs/04-spec/specs/db-schema.md` |
+| Витрина Mealty | `docs/04-spec/specs/mealty-catalog.md` |
+| Выгрузка CSV и XLSX | `docs/04-spec/specs/export-file.md` |
+| Машинный HTTP-контракт | `docs/04-spec/specs/openapi.json` |
+| Журнал изменений набора | `docs/05-managment/registry-changes.md` |
+| Матрица ответственности | `docs/05-managment/responsibility-matrix.md` |
+| Запуск и демо-учётки | `README.md` |
+| Проверки и стенд защиты | `tests/README.md` |
+| Чек-листы приёмки | `tests/checklists.md` |
 
-Breaking OpenAPI changes need the tech lead (Bondar) and an update to `docs/api.md` in the same change. Docs must not drift from code.
+## Стек
 
-## Tech stack
-
-| Layer | Choice |
+| Слой | Выбор |
 |------|--------|
 | Backend | Python 3.12, FastAPI, Pydantic v2 |
-| ORM / migrations | SQLAlchemy 2 **async** + asyncpg, Alembic |
-| Jobs | APScheduler |
-| Auth | JWT Bearer, bcrypt passwords |
-| Tests | pytest (no live mealty.ru in CI) |
+| ORM и миграции | SQLAlchemy 2 **async** + asyncpg, Alembic |
+| Фоновые задачи | APScheduler |
+| Auth | JWT Bearer, пароли bcrypt |
+| Тесты | pytest, без обращений к mealty.ru |
 | Frontend | React, TypeScript (strict), Vite, TanStack Query |
-| Styling | CSS modules / plain CSS per [docs/ui.md](docs/ui.md) |
-| Package managers | pip + venv (backend), npm (frontend) |
-| Lint / format | Ruff (Python), ESLint + Prettier (TS/TSX) |
-| Database | PostgreSQL |
-| Local run | Docker Compose: `db`, `api`, `web` |
+| Стили | плоский CSS в `index.css` и `ui.css` |
+| Пакеты | pip + venv (backend), npm (frontend) |
+| Линт и формат | Ruff (Python), ESLint + Prettier (TS/TSX) |
+| База | PostgreSQL |
+| Локальный запуск | Docker Compose: `db`, `api`, `web` |
 
-Target layout:
+## Раскладка
 
 ```
 ./
   backend/app/{auth,users,catalog,providers,planning,orders,stats,jobs}
   backend/tests/fixtures/mealty_catalog.html
-  frontend/
-  docker-compose.yml
+  frontend/src/
+  tests/
   docs/
+  docker-compose.yml
 ```
 
-One FastAPI process, one Postgres, packages with hard boundaries. Prefer generating the frontend API client from OpenAPI (`/docs`) over hand-written URLs. Stage 0 ships a thin `api.ts`; generate after login / `GET /api/me` are stable.
+Один процесс FastAPI, одна база Postgres, у пакетов жёсткие границы.
 
-## Commands (once code exists)
+## Команды
 
 ```bash
 docker compose up --build
 docker compose exec api python -m app.cli seed-users
 docker compose exec api python -m app.cli sync-from-fixture
-docker compose exec api pytest
+```
+
+Тесты в образ `api` не входят. Прогон серверных тестов:
+
+```bash
+docker compose cp backend/tests/. api:/app/tests
+docker compose exec -T api pip install -r requirements-dev.txt
+docker compose exec -T api python -m pytest -q
 ```
 
 - Web: `http://localhost:5173`
-- API / OpenAPI: `http://localhost:8000/docs`
-- Frontend proxies `/api` to the backend.
-- Env: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRE_MINUTES` (480), `MEALTY_CITY`, `CUTOFF_TIME`.
-- Do not commit secrets (`.env`, `.env.local`).
+- API и OpenAPI: `http://localhost:8000/docs`
+- Фронтенд проксирует `/api` на backend.
+- Переменные окружения: `DATABASE_URL`, `JWT_SECRET`,
+  `JWT_EXPIRE_MINUTES` (480), `MEALTY_CITY`, `CUTOFF_TIME`.
+- Секреты в git не попадают: `.env` и `.env.local` под исключением.
 
-Demo users: `employee@kis.local` / `employee`, `employee2@kis.local` / `employee2`, `procurement@kis.local` / `procurement`, `admin@kis.local` / `admin`.
+Демо-учётки: `employee@kis.local` / `employee`, `employee2@kis.local` /
+`employee2`, `procurement@kis.local` / `procurement`, `admin@kis.local` /
+`admin`.
 
-## Coding conventions
+## Конвенции кода
 
 ### Python
 
-- Python 3.12. Dependencies via `requirements.txt` (or `requirements-dev.txt` for pytest/ruff); local env is `venv` + pip. Docker images install the same files.
-- Format and lint with Ruff. Match existing files; do not add Black/isort as a second formatter.
-- Pydantic v2 models for request/response. Field names match [docs/api.md](docs/api.md) (`*_kopecks`, `snake_case` JSON).
-- SQLAlchemy 2 mapped style, **async** sessions and `asyncpg`. No blocking DB I/O in path handlers.
-- One concern per package (`auth`, `users`, `catalog`, `providers`, `planning`, `orders`, `stats`, `jobs`). Cross-package imports go through small public APIs, not deep internals.
-- `providers` returns `NormalizedDish` and does not know order tables. `catalog` writes dishes. `planning` does not call Mealty.
-- Alembic migrations live in the same change as the schema. No manual SQL on the shared database.
-- Type hints on public functions. Prefer explicit `str | None` over implicit `Any`.
+- Python 3.12. Зависимости в `requirements.txt` и `requirements-dev.txt`,
+  локально venv + pip. Образ Docker ставит те же файлы.
+- Формат и линт: Ruff. Второй форматтер не добавлять.
+- Модели Pydantic v2. Имена полей совпадают с
+  `docs/04-spec/specs/api.md`: `*_kopecks`, JSON в `snake_case`.
+- SQLAlchemy 2 в async-стиле, драйвер `asyncpg`. Блокирующий ввод-вывод
+  БД в обработчиках запрещён.
+- Один пакет - одна забота: `auth`, `users`, `catalog`, `providers`,
+  `planning`, `orders`, `stats`, `jobs`. Перекрёстные импорты идут через
+  публичные API пакетов.
+- `providers` возвращает `NormalizedDish` и не знает о заказах. `catalog`
+  пишет блюда. `planning` не ходит в Mealty.
+- Миграция Alembic живёт в том же изменении, что и схема. Ручной SQL на
+  общей базе запрещён.
+- Типы на публичных функциях. Явный `str | None` вместо неявного `Any`.
 
-### TypeScript / React
+### TypeScript и React
 
-- TypeScript `strict`. No `any` unless a generated client forces it; then isolate the cast.
-- Functional components. Reusable logic in hooks. CSS modules colocated with the component (`Foo.tsx` + `Foo.module.css`).
-- TanStack Query for server state. JWT in memory/`localStorage`, sent as `Authorization: Bearer …` — never cookies.
-- Generate the API client from OpenAPI; do not duplicate path strings.
-- npm lockfile (`package-lock.json`) is the source of truth for frontend installs.
-- ESLint + Prettier. Do not mix in another formatter.
+- TypeScript в режиме `strict`. Тип `any` не используется.
+- Функциональные компоненты. Повторяемая логика уходит в хуки.
+- Клиент API написан руками в `frontend/src/api.ts`. Пути из OpenAPI не
+  дублируются вручную: сверяй `frontend/src/api.ts` с
+  `docs/04-spec/specs/api.md`.
+- TanStack Query для состояния сервера. JWT в памяти или в `localStorage`,
+  отправляется заголовком `Authorization: Bearer ...`. Cookie не
+  используются.
+- Стили лежат в плоских файлах `frontend/src/index.css` и
+  `frontend/src/ui.css`. Модулей CSS в проекте нет.
+- npm-локфик `package-lock.json` - источник истины для установки.
+- ESLint и Prettier. Второй форматтер не добавлять.
 
-### Shared
+### Общее
 
-- Money: integer kopecks in API and DB. UI divides by 100 and shows ₽. Never float for money.
-- Dates in URLs: `YYYY-MM-DD` (delivery date). Office timezone: `Europe/Moscow`.
-- UI language is Russian. Copy follows [docs/ui.md](docs/ui.md): “План на среду”, “Нет в меню Mealty”, “Закрыть приём заказов” — not internal status names.
-- Error bodies stay FastAPI-shaped: `{"detail": "..."}`.
+- Деньги: целые копейки в API и базе. Экран делит сумму на 100. Float для
+  денег запрещён.
+- Даты в URL: `YYYY-MM-DD`, дата поставки. Часовой пояс офиса:
+  `Europe/Moscow`.
+- Язык интерфейса русский. Тексты экранов описаны в
+  `docs/03-sketch-components/ek-web.md`.
+- Тела ошибок в форме FastAPI: `{"detail": "..."}`.
 
-## Domain invariants
+## Инварианты домена
 
-Do not break these without an explicit docs change:
+Нарушение любого пункта требует изменения документов в том же изменении.
 
-1. **Plan vs order.** While `draft`, the employee sees `dishes.price_kopecks` (copied into `planned_price_kopecks`). After cutoff: Mealty sync, then `actual_price_kopecks` or `unavailable`. Procurement totals include only `unavailable = false`.
-2. **Cutoff.** For delivery date `D`, edits are allowed while `now < (D − 1 day) + cutoff_time` in `Europe/Moscow`. Default: 16:00 the previous day. `PUT /plans` after cutoff → 403. Manual `POST /api/orders/{date}/cutoff` runs the same algorithm as the job (for demos).
-3. **Plan statuses:** `draft → locked → priced → included_in_order`. **Office order:** `collecting → locked → exported → placed`. `place` is idempotent; `cutoff` is idempotent if the day is already locked/exported/placed.
-4. **Roles.** `employee` — own plan only. `procurement`/`admin` — day summary, sync, cutoff, export, stats. Admin does not edit others' plans (`PUT /plans` is employee-only).
-5. **Auth.** Bearer JWT only. Passwords hashed with bcrypt.
-6. **Dish identity.** Unique on `(source, external_id)` (e.g. `mealty` + `875`).
+1. **План и заказ.** Пока план в статусе `draft`, сотрудник видит
+   `dishes.price_kopecks`, скопированные в `planned_price_kopecks`. После
+   закрытия приёма: снимок Mealty, затем `actual_price_kopecks` или
+   `unavailable`. Итоги закупок учитывают только позиции с
+   `unavailable = false`.
+2. **Дедлайн.** Для даты поставки `D` правки разрешены, пока
+   `now < (D - 1 день) + cutoff_time` в `Europe/Moscow`. Дефолт: 16:00
+   предыдущего дня. `PUT /api/plans/{delivery_date}` после дедлайна даёт
+   403. Ручной `POST /api/orders/{delivery_date}/cutoff` выполняет тот же
+   алгоритм, что и фоновая задача.
+3. **Статусы плана:** `draft` -> `locked` -> `priced` -> `included_in_order`.
+   **Статусы заказа дня:** `collecting` -> `locked` -> `exported` -> `placed`.
+   Операция `place` идемпотентна. Операция `cutoff` идемпотентна, если день
+   уже `locked`, `exported` или `placed`.
+4. **Роли.** `employee` - только свой план. `procurement` и `admin` -
+   сводка дня, меню, закрытие, выгрузка, статистика. Админ управляет
+   людьми, отделами и настройками, чужие планы не правит.
+5. **Auth.** Только Bearer JWT. Пароли хранятся bcrypt-хешем.
+6. **Идентичность блюда.** Уникальность по `(source, external_id)`, в
+   источнике `mealty` и `875`.
 
-## Mealty and tests
+## Mealty и тесты
 
-- Parse the public HTML catalog only. Cart, `/ajax.php`, `/cabinet`, `/purchase`, and Mealty login are forbidden.
-- Keep CSS selectors in `app/providers/mealty.py` only.
-- CI must not hit mealty.ru. Parser tests use `backend/tests/fixtures/mealty_catalog.html`.
-- On 5xx / empty catalog, **do not** mark the whole menu `unavailable` (network error, not delisting).
-- Sync: 1–2 times per day plus a procurement manual refresh; 429 when over the daily limit; timeout and one retry.
-- Mealty network/parse failure → 502, not mass delisting.
+- Парсится публичная HTML-витрина. Корзина, `/ajax.php`, `/cabinet`,
+  `/purchase` и вход в Mealty запрещены.
+- CSS-селекторы живут только в `backend/app/providers/mealty.py`.
+- CI не ходит на mealty.ru. Тесты парсера берут
+  `backend/tests/fixtures/mealty_catalog.html`.
+- При 5xx или пустом каталоге всё меню не помечается `unavailable`: сбой
+  сети отличается от снятия позиции.
+- Снимок каталога: 1-2 раза в сутки плюс ручное обновление закупками. При
+  превышении дневной квоты - 429. Таймаут и один повтор.
+- Сбой сети или разбора Mealty даёт 502, а не массовое снятие позиций.
 
-## Frontend scope
+## Конвенции письма
 
-MVP screens: login; catalog + plan calendar; day summary; stats; admin (users, departments, settings). No “edit someone else’s plan” screen.
+Нормативный источник конвенций - этот файл. Набор документов ссылается
+сюда и не пересказывает правила.
 
-Match [docs/ui.md](docs/ui.md): warm paper-like background, sage accent — not generic purple SaaS.
+- Алфавит: печатный ASCII и кириллица. Тире - ASCII `-`. Кавычки - ASCII
+  `"`. Типографские знаки, ёлочки и NBSP запрещены.
+- Длина строки до 80 символов. Таблицы и блоки кода не ломаются.
+- Язык: сухой русский без канцелярита. Канцелярские глаголы, указательные
+  местоимения и обороты со значением "внутри границ" запрещены. Полный
+  список запрещённых слов и оборотов держит `tests/check_docs_style.py`.
+  Оборот с противопоставлением через запятую запрещён.
+- Одно предложение - одна мысль. Инструкции пишутся в императиве.
+- Перенос строки: после знака препинания, союза или предлога либо по
+  смыслу. Слово, идентификатор, путь и ссылку не рвут.
+- Деньги - целые копейки с суффиксом `_kopecks`. Даты - `YYYY-MM-DD`.
+  Часовой пояс офиса - `Europe/Moscow`. Float для денег запрещён.
+- Термины кода не переводятся: идентификаторы, статусы, имена таблиц и
+  полей цитируются как в коде. Интерфейс остаётся русским.
+- Неизвестный факт помечается `TODO`. Выдумки запрещены.
+- Проверка: `python3 tests/check_docs_style.py` печатает файл, номер
+  строки, найденный символ и общее число проблем.
 
-## Git and quality
+## Git и качество
 
-- Commit and push to `main`. Feature branches and PRs are optional, not a gate. `main` must come up via Compose.
-- Definition of Done: migration if the schema changed; pytest / QA checklist / explicit manual step; OpenAPI and docs match code; `docker compose up` from scratch works.
-- Parser commits that touch selectors must include the HTML-fixture regression.
+- Основная ветка `main`. Коммит и push делай по запросу владельца.
+- Definition of Done: миграция при изменении схемы; pytest, чек-лист
+  приёмки или явный ручной шаг; `docs/04-spec/specs/api.md` и
+  `docs/04-spec/specs/openapi.json` совпадают с кодом; `docker compose up`
+  поднимается с нуля.
+- Ломающее изменение HTTP обновляет `docs/04-spec/specs/api.md` и
+  `docs/04-spec/specs/openapi.json` в том же изменении.
+- Изменение селекторов Mealty сопровождается регрессом на HTML-фикстуре.
+- Документы не расходятся с кодом. Расхождение устраняют в том же
+  изменении.
 
-## Out of MVP
+## Вне MVP
 
-Do not add: auto-order / Mealty cart, payments, a second food provider (keep the `FoodProvider` interface only), a mobile app, SSO, manager approval workflows, Kubernetes, microservices.
-
-If the schedule slips, cut scope using the table in [docs/sprints.md](docs/sprints.md). Do not cut stage 0 or the price rule.
+Автозаказ и корзина Mealty, оплата, второй поставщик еды (интерфейс
+`FoodProvider` остаётся), мобильное приложение, SSO, согласование плана
+руководителем, экран правки чужого плана, Kubernetes, микросервисы.

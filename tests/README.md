@@ -22,7 +22,7 @@ $env:API_PROXY_TARGET='http://127.0.0.1:18001'
 npm run dev -- --host 127.0.0.1 --port 5183 --strictPort
 ```
 
-Откройте http://127.0.0.1:5183 и войдите по почте и паролю из [сценария защиты](../docs/demo.md). Для автоматической проверки вместо ручного сценария выполните в третьем окне:
+Откройте http://127.0.0.1:5183 и войдите по почте и паролю из раздела "Сценарий защиты" ниже. Для автоматической проверки вместо ручного сценария выполните в третьем окне:
 
 ```powershell
 Set-Location frontend
@@ -133,7 +133,7 @@ Pytest использует отдельную базу `corplunch_test` в те
 ## Какие проверки используют моки
 
 - `frontend/e2e/cutoff-result.spec.ts` проверяет сообщения `ok` / `skipped` / `already_closed` на desktop/mobile с HTTP-подменами. Входит в обычный `npm run test:e2e`.
-- `backend/tests/test_orders_cutoff.py` вызывает настоящий FastAPI через ASGI и PostgreSQL, подменяя только MealtyProvider. Проверяет ручное закрытие для закупок/админа, изменение цены, снятие блюда, сохранённый общий заказ и запрет нового плана после досрочного закрытия. Описание: [QA-CUTOFF-01](../docs/artefacts/tests/qa-cutoff.md).
+- `backend/tests/test_orders_cutoff.py` вызывает настоящий FastAPI через ASGI и PostgreSQL, подменяя только MealtyProvider. Проверяет ручное закрытие для закупок/админа, изменение цены, снятие блюда, сохранённый общий заказ и запрет нового плана после досрочного закрытия. Описание в артефактах тестов.
 - Live-тест cutoff сравнивает сохранённые `dish_id`, `qty` и плановые цены. Фактические цены и `unavailable` могут измениться после фонового закрытия; для рассчитанного плана отдельно проверяется фактическая сумма без недоступных позиций. Этот тест не ждёт 10-минутного задания и сам по себе не доказывает его выполнение; job покрыт серверными тестами.
 
 - Изолированные frontend-тесты подменяют API; браузерные сценарии обработки ошибок используют HTTP-подмены.
@@ -146,4 +146,93 @@ Pytest использует отдельную базу `corplunch_test` в те
 docker compose --env-file tests/.env.test stop
 ```
 
-Тома с тестовыми данными сохраняются. При переходе со старого стенда сначала остановить его контейнеры `corplunch-login-qa-api-1` и `corplunch-login-qa-db-1`, если они ещё запущены: старый API также занимал порт 18000. Исторические доказательства в `docs/artefacts/tests/` описывают окружение соответствующего прогона.
+Тома с тестовыми данными сохраняются. При переходе со старого стенда сначала остановить его контейнеры `corplunch-login-qa-api-1` и `corplunch-login-qa-db-1`, если они ещё запущены: старый API также занимал порт 18000. Исторические доказательства в артефактах тестов описывают окружение соответствующего прогона.
+
+## Сценарий защиты
+
+Выберите свободную дату доставки начиная с послезавтра по Europe/Moscow.
+
+employee сохраняет солянку и котлетки из морепродуктов (68000 _kopecks).
+employee2 сохраняет одну солянку (27000 _kopecks).
+
+После ручного cutoff солянка меняет цену с 27000 на 28500 _kopecks.
+Котлетки получают unavailable и пометку "Нет в меню Mealty".
+
+CSV содержит одну строку блюда external_id 721, qty 2,
+line_total_kopecks 57000 (570 rub в UI).
+
+В статистике для отдела "Разработка": plan 54000 _kopecks,
+fact 57000 _kopecks, delta +3000 _kopecks. Показаны оба сотрудника,
+солянка в топе, график 570 rub за день.
+
+При смене снимка каталога на второй fixture: цены обновляются,
+недоступные блюда исключены из сумм закупки, но сохранены в планах
+сотрудников с предупреждением. Цифры плана/факта/дельты и CSV
+должны совпасть с ответами API и файлами экспорта.
+
+## Инвентарь тестов и команды запуска
+
+Серверные тесты (pytest):
+- backend/tests/test_auth.py, test_users.py, test_departments.py,
+  test_admin_access.py, test_user_active_status.py
+  - auth, роли, 401/403.
+- test_health.py, test_openapi.py, test_alembic.py - health, OpenAPI,
+  миграции.
+- test_mealty_parser.py, test_catalog_upsert.py, test_catalog_http.py,
+  test_catalog_sync_job.py - парсер, upsert, sync, квота 429.
+- test_meal_plans.py, test_orders_cutoff.py, test_cutoff_job.py,
+  test_contract_plans_orders.py - план, cutoff, права.
+- test_orders_summary.py, test_orders_summary_http.py,
+  test_export_render.py, test_export_live_dto.py
+  - сводка, CSV/XLSX.
+- test_stats_summary.py - статистика план/факт/дельта.
+- test_quota.py, test_settings.py - настройки.
+
+Команды:
+docker compose --env-file tests/.env.test up -d --build db api
+docker compose --env-file tests/.env.test exec -T api python -m app.cli seed-users
+docker compose --env-file tests/.env.test exec -T api python -m app.cli sync-from-fixture
+docker compose --env-file tests/.env.test cp backend/tests/. api:/app/tests
+docker compose --env-file tests/.env.test exec -T api pip install -r requirements-dev.txt
+docker compose --env-file tests/.env.test exec -T api python -m pytest -q
+
+Frontend unit (Vitest):
+frontend/src/api.test.ts, format.test.ts, demo*.test.ts, fixture.test.ts
+
+Playwright e2e (входит в CI):
+frontend/e2e/cutoff-result.spec.ts, workflows.spec.ts,
+admin-settings.spec.ts, orders.spec.ts, planning.spec.ts
+
+Playwright e2e-live (не в CI):
+frontend/e2e-live/*.spec.ts
+- login, plans, cutoff, orders, stats, defense, admin
+
+Скрипты frontend/package.json:
+npm ci
+npm run lint
+npm run format:check
+npm test
+npm run build
+npm run test:e2e
+
+CI (.github/workflows/ci.yml):
+frontend lint + format + test + build + e2e (Chromium);
+backend pytest на PostgreSQL 16. Mealty не используется.
+
+## Запуск фронтенда
+
+Из frontend/ (Node.js 22.13+):
+npm ci
+npm run dev
+
+Открыть http://localhost:5173.
+Vite проксирует /api на http://localhost:8000
+(Compose: API_PROXY_TARGET=http://api:8000).
+
+Для live:
+$env:API_PROXY_TARGET='http://127.0.0.1:18000'
+npm run dev -- --host 127.0.0.1 --port 5181 --strictPort
+
+Playwright использует PLAYWRIGHT_BASE_URL
+и PLAYWRIGHT_CHANNEL=msedge
+или npx playwright install chromium.
