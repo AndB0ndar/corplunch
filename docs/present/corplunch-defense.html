@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CorpLunch — защита проекта</title>
+  <title>CorpLunch - защита проекта</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
@@ -134,12 +134,12 @@
         --stage-bg: #0c0a08;
         --slide-bg: #14110e;
         --bone: #f4efe4;
-        --bone-2: #e7dfd0;
         --carbon: #3a221c;
         --ink: #1c1612;
         --ink-soft: #3d342d;
-        --muted: #6d645c;
+        --muted: #655c54;
         --tomato: #c4452d;
+        --tomato-ink: #a8381f;
         --tomato-soft: rgba(196, 69, 45, 0.12);
         --line: rgba(28, 22, 18, 0.14);
         --display: "Unbounded", sans-serif;
@@ -180,7 +180,7 @@
         writing-mode: vertical-rl;
         transform: rotate(180deg);
         font-family: var(--mono);
-        font-size: 15px;
+        font-size: 16px;
         letter-spacing: 0.22em;
         text-transform: uppercase;
         color: rgba(244, 239, 228, 0.72);
@@ -240,29 +240,26 @@
         align-items: baseline;
         padding: 28px 64px 0 72px;
         font-family: var(--mono);
-        font-size: 15px;
+        font-size: 17px;
         letter-spacing: 0.14em;
         text-transform: uppercase;
         color: var(--muted);
     }
 
     .ptitle {
-        margin: 12px 64px 0 68px;
+        margin: 12px 64px 0 72px;
         font-family: var(--display);
         font-weight: 700;
-        font-size: 54px;
-        line-height: 1.05;
+        font-size: 52px;
+        line-height: 1.1;
         letter-spacing: -0.02em;
-    }
-
-    .ptitle.sm {
-        font-size: 44px;
+        text-wrap: balance;
     }
 
     .psub {
         margin: 8px 64px 0 72px;
         font-family: var(--body);
-        font-size: 26px;
+        font-size: 24px;
         font-weight: 500;
         color: var(--ink-soft);
     }
@@ -308,6 +305,16 @@
         padding: 12px 0;
     }
 
+    .rows.dense .row {
+        padding: 18px 0;
+    }
+
+    /* Step title and detail stand side by side: number, step, detail. */
+    .rows.noside .row {
+        grid-template-columns: 44px 630px 1fr;
+        gap: 12px;
+    }
+
     .rows.compact .rw {
         font-size: 25px;
     }
@@ -316,10 +323,18 @@
         font-size: 18px;
     }
 
+    .rows.noside .rw {
+        font-size: 23px;
+    }
+
+    .rows.noside .rd {
+        font-size: 17px;
+    }
+
     .rn {
         font-family: var(--mono);
-        font-size: 17px;
-        color: var(--tomato);
+        font-size: 18px;
+        color: var(--tomato-ink);
     }
 
     .rw {
@@ -339,7 +354,7 @@
 
     .rside {
         font-family: var(--mono);
-        font-size: 15px;
+        font-size: 17px;
         text-align: right;
         letter-spacing: 0.04em;
         text-transform: uppercase;
@@ -367,7 +382,7 @@
 
     .th {
         font-family: var(--mono);
-        font-size: 14px;
+        font-size: 16px;
         letter-spacing: 0.13em;
         text-transform: uppercase;
         color: var(--muted);
@@ -385,7 +400,7 @@
 
     .td .mono {
         font-family: var(--mono);
-        font-size: 18px;
+        font-size: 19px;
     }
 
     /* Sheet cards for the XLSX side */
@@ -399,10 +414,10 @@
 
     .sheetcap {
         font-family: var(--mono);
-        font-size: 13px;
+        font-size: 16px;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: var(--tomato);
+        color: var(--tomato-ink);
         background: rgba(196, 69, 45, 0.14);
         border-bottom: 1px solid var(--line);
         padding: 9px 16px;
@@ -430,7 +445,7 @@
     /* One raw line of a file */
     .monoline {
         font-family: var(--mono);
-        font-size: 16px;
+        font-size: 18px;
         line-height: 1.4;
         color: var(--ink-soft);
         background: rgba(28, 22, 18, 0.05);
@@ -445,21 +460,15 @@
     .chip {
         display: inline-block;
         font-family: var(--mono);
-        font-size: 13px;
+        font-size: 16px;
         letter-spacing: 0.06em;
         text-transform: uppercase;
         padding: 3px 9px;
         border: 1px solid var(--tomato);
-        color: var(--tomato);
+        color: var(--tomato-ink);
         border-radius: 2px;
         white-space: nowrap;
     }
-
-    .chip.plain {
-        border-color: var(--muted);
-        color: var(--muted);
-    }
-
 
     /* Architecture diagram */
     .arch {
@@ -488,20 +497,20 @@
     .arch .atitle {
         font-family: var(--display);
         font-weight: 700;
-        font-size: 23px;
+        font-size: 26px;
         fill: var(--ink);
     }
 
     .arch .asub {
         font-family: var(--body);
-        font-size: 17px;
+        font-size: 18px;
         fill: var(--ink-soft);
     }
 
     .arch .amono {
         font-family: var(--mono);
-        font-size: 15px;
-        letter-spacing: 0.08em;
+        font-size: 17px;
+        letter-spacing: 0.03em;
         text-transform: uppercase;
         fill: var(--muted);
     }
@@ -515,9 +524,9 @@
 
     .arch .alabel {
         font-family: var(--mono);
-        font-size: 14px;
+        font-size: 16px;
         letter-spacing: 0.06em;
-        fill: var(--tomato);
+        fill: var(--tomato-ink);
     }
 
     /* Card grid */
@@ -526,7 +535,6 @@
         gap: 14px;
     }
 
-    .c2 { grid-template-columns: repeat(2, 1fr); }
     .c3 { grid-template-columns: repeat(3, 1fr); }
     .c4 { grid-template-columns: repeat(4, 1fr); }
 
@@ -543,7 +551,7 @@
 
     .ck {
         font-family: var(--mono);
-        font-size: 14px;
+        font-size: 16px;
         letter-spacing: 0.11em;
         text-transform: uppercase;
         color: var(--muted);
@@ -570,9 +578,6 @@
     .cards.big .card {
         padding: 26px 24px;
     }
-    .cards.stretch {
-        width: 100%;
-    }
 
     /* Goal and boundary statement on the scope slide */
     .lead {
@@ -592,7 +597,7 @@
 
     .vk {
         font-family: var(--mono);
-        font-size: 14px;
+        font-size: 16px;
         letter-spacing: 0.12em;
         text-transform: uppercase;
         color: var(--muted);
@@ -611,8 +616,24 @@
     }
 
     .cards.big .cd {
-        font-size: 19px;
+        font-size: 21px;
         margin-top: 10px;
+    }
+
+    /* Closing slide: larger cards fill the ticket */
+    .cards.xl .card {
+        padding: 38px 30px;
+    }
+
+    .cards.xl .cv {
+        font-size: 33px;
+        line-height: 1.25;
+    }
+
+    .cards.xl .cd {
+        font-size: 21px;
+        line-height: 1.38;
+        margin-top: 12px;
     }
 
     /* Receipt-style closing total */
@@ -628,7 +649,7 @@
 
     .total .tk {
         font-family: var(--mono);
-        font-size: 14px;
+        font-size: 16px;
         letter-spacing: 0.12em;
         text-transform: uppercase;
         color: var(--muted);
@@ -641,6 +662,16 @@
         font-weight: 700;
         line-height: 1.25;
         text-align: right;
+    }
+
+    /* Closing slide: larger total */
+    .total.lg {
+        margin-top: 42px;
+        padding-top: 30px;
+    }
+
+    .total.lg .tv {
+        font-size: 33px;
     }
 
     /* Readability pass: bigger body type on the data and source slides */
@@ -660,6 +691,20 @@
     .split.wide .sl div::before {
         top: 15px;
         width: 12px;
+    }
+
+    /* Tighter variant for the data slide: the list ends higher. */
+    .split.wide.tight .sl {
+        gap: 12px;
+    }
+
+    .split.wide.tight .sl div {
+        font-size: 22px;
+        line-height: 1.35;
+    }
+
+    .split.wide.tight .sl div::before {
+        top: 13px;
     }
 
     /* Table groups as three blocks instead of a bullet list */
@@ -691,7 +736,7 @@
     }
 
     .stats.readable .sk {
-        font-size: 15px;
+        font-size: 16px;
     }
 
     .stats.readable .sd {
@@ -758,18 +803,6 @@
         background: var(--tomato);
     }
 
-    .code {
-        margin-top: 18px;
-        font-family: var(--mono);
-        font-size: 21px;
-        line-height: 1.5;
-        background: rgba(28, 22, 18, 0.05);
-        border-left: 3px solid var(--tomato);
-        padding: 14px 18px;
-        word-break: break-word;
-        white-space: pre-wrap;
-    }
-
     /* Number band for the title slide */
     .stats {
         display: grid;
@@ -780,10 +813,16 @@
         border-top: 1px solid var(--line);
     }
 
+    /* Number band on the data slide: more air above and below */
+    .stats.mid {
+        margin-top: 26px;
+        padding-top: 18px;
+    }
+
     .stat .sn {
         font-family: var(--display);
         font-weight: 700;
-        font-size: 46px;
+        font-size: 42px;
         line-height: 1;
         color: var(--tomato);
     }
@@ -791,7 +830,7 @@
     .stat .sk {
         margin-top: 10px;
         font-family: var(--mono);
-        font-size: 14px;
+        font-size: 16px;
         letter-spacing: 0.12em;
         text-transform: uppercase;
         color: var(--muted);
@@ -807,7 +846,8 @@
 
     /* Role matrix: screen by role */
     .tbl.four .tr {
-        grid-template-columns: 1fr repeat(3, 170px);
+        grid-template-columns: 620px repeat(3, 170px);
+        justify-content: space-between;
     }
 
     .tbl.matrix .th,
@@ -827,14 +867,6 @@
         flex-wrap: nowrap;
         gap: 10px;
         margin-bottom: 20px;
-    }
-
-    .chain-note {
-        margin: 0 0 26px;
-        font-family: var(--mono);
-        font-size: 14px;
-        letter-spacing: 0.04em;
-        color: var(--muted);
     }
 
     .stages-chain .arrow {
@@ -875,14 +907,14 @@
 
     .snode .sdate {
         font-family: var(--mono);
-        font-size: 15px;
+        font-size: 17px;
         line-height: 1.3;
     }
 
     .snode .sdur {
         margin-top: auto;
         font-family: var(--mono);
-        font-size: 13px;
+        font-size: 16px;
         letter-spacing: 0.12em;
         text-transform: uppercase;
         color: var(--muted);
@@ -895,6 +927,24 @@
         flex-wrap: wrap;
     }
 
+    /* Seven-step cycle: equal boxes across the full width */
+    .chain.mini {
+        gap: 10px;
+        margin-bottom: 26px;
+    }
+
+    .chain.mini .node {
+        flex: 1 1 0;
+        min-width: 0;
+        text-align: center;
+        font-size: 24px;
+        padding: 15px 10px;
+    }
+
+    .chain.mini .arrow {
+        font-size: 22px;
+    }
+
     .node {
         font-family: var(--mono);
         font-size: 20px;
@@ -905,7 +955,7 @@
 
     .node.end {
         border-color: var(--tomato);
-        color: var(--tomato);
+        color: var(--tomato-ink);
         background: var(--tomato-soft);
     }
 
@@ -919,32 +969,12 @@
         margin-bottom: 14px;
     }
 
-    .chain-label {
-        margin-bottom: 12px;
-        font-family: var(--mono);
-        font-size: 14px;
-        letter-spacing: 0.13em;
-        text-transform: uppercase;
-        color: var(--muted);
-    }
-
-    /* Code and command block */
-    .cmd {
-        font-family: var(--mono);
-        font-size: 20px;
-        line-height: 1.55;
-        background: rgba(28, 22, 18, 0.05);
-        border-left: 3px solid var(--tomato);
-        padding: 16px 20px;
-        white-space: pre;
-    }
-
     /* Footnote block, bottom of the ticket */
     .pfoot {
         position: absolute;
         left: 72px;
         right: 64px;
-        bottom: 40px;
+        bottom: 28px;
         display: flex;
         gap: 48px;
         align-items: flex-end;
@@ -952,7 +982,7 @@
 
     .k {
         font-family: var(--mono);
-        font-size: 13px;
+        font-size: 16px;
         letter-spacing: 0.14em;
         text-transform: uppercase;
         color: var(--muted);
@@ -974,14 +1004,14 @@
         height: 158px;
         border: 3px solid var(--tomato);
         border-radius: 50%;
-        color: var(--tomato);
+        color: var(--tomato-ink);
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         text-align: center;
         font-family: var(--mono);
-        font-size: 14px;
+        font-size: 16px;
         font-weight: 500;
         letter-spacing: 0.07em;
         line-height: 1.35;
@@ -1008,7 +1038,7 @@
     /* Inline monospace for code identifiers inside body text */
     .m {
         font-family: var(--mono);
-        font-size: 0.9em;
+        font-size: 1em;
         letter-spacing: -0.01em;
     }
 
@@ -1018,7 +1048,7 @@
         border: 1px solid var(--ink); }
     .dlopen { flex: 0 0 34%; display: flex; align-items: center;
         padding-left: 18px; font-family: var(--body); font-size: 20px;
-        font-weight: 700; color: var(--tomato); background: var(--tomato-soft); }
+        font-weight: 700; color: var(--tomato-ink); background: var(--tomato-soft); }
     .dlshut { flex: 1 1 auto; display: flex; align-items: center;
         padding-left: 18px; font-family: var(--body); font-size: 20px;
         color: var(--muted); background: rgba(28, 22, 18, 0.04); }
@@ -1030,10 +1060,12 @@
     .dlmarks .dmark:last-child { text-align: right; }
 
     /* Status cell: plain word plus the code it maps to */
-    .tbl.states .tr { grid-template-columns: 230px 1fr 300px 300px; }
-    .sc { font-weight: 700; font-size: 20px; }
-    .scode { font-family: var(--mono); font-size: 15px; color: var(--muted);
+    .tbl.states .tr { grid-template-columns: 230px 1fr 300px 300px; padding: 10px 0; }
+    .sc { font-weight: 700; font-size: 21px; }
+    .scode { font-family: var(--mono); font-size: 17px; color: var(--muted);
         margin-left: 8px; }
+    .tn { font-family: var(--mono); font-size: 16px; color: var(--muted);
+        margin-top: 4px; }
     .scol .lead + .tbl { margin-top: 18px; }
 
     /* Highlighted note under a rule */
@@ -1047,6 +1079,43 @@
     .tbl.states + .cards { margin-top: 26px; }
 
     /* ===========================================
+       INTERFACE SCREENSHOTS
+       One large shot and two small ones.
+       =========================================== */
+    .shots {
+        display: grid;
+        grid-template-columns: 1fr 460px;
+        gap: 24px;
+        align-items: start;
+    }
+
+    .shot {
+        margin: 0;
+    }
+
+    .shot img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid rgba(28, 22, 18, 0.24);
+        box-shadow: 0 12px 26px rgba(0, 0, 0, 0.2);
+    }
+
+    .shotcap {
+        margin-top: 12px;
+        font-family: var(--body);
+        font-size: 18px;
+        line-height: 1.3;
+        color: var(--ink-soft);
+    }
+
+    .shotcol {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    /* ===========================================
        REVEAL ANIMATION
        =========================================== */
     .reveal { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -1056,7 +1125,6 @@
     .d4 { animation-delay: 0.46s; }
     .d5 { animation-delay: 0.56s; }
     .d6 { animation-delay: 0.66s; }
-    .d7 { animation-delay: 0.76s; }
 
     @keyframes slip {
         from { opacity: 0; transform: translateY(36px); }
@@ -1090,6 +1158,14 @@
         letter-spacing: 0.12em;
         color: rgba(244, 239, 228, 0.5);
         user-select: none;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+    }
+
+    .deck-controls.show {
+        opacity: 1;
+        pointer-events: auto;
     }
 
     .deck-controls button {
@@ -1186,7 +1262,7 @@
           <div class="perf"></div>
           <div class="phead">
             <span>Курсовой проект / 2026</span>
-            <span>01 / 15</span>
+            <span>01 / 16</span>
           </div>
           <h1 class="ptitle ed">CorpLunch</h1>
           <p class="psub ed">Заказ офисного питания по каталогу Mealty: личный план сотрудника и сводный заказ отдела за одну дату поставки.</p>
@@ -1257,7 +1333,7 @@
           <div class="perf"></div>
           <div class="phead">
             <span>Цель и граница</span>
-            <span>02 / 15</span>
+            <span>02 / 16</span>
           </div>
           <h2 class="ptitle ed">Что решаем и где останавливаемся</h2>
           <p class="psub ed">Продукт отвечает за состав заказа и суммы по нему. Корзина поставщика остаётся ручной операцией.</p>
@@ -1321,7 +1397,7 @@
           <div class="perf"></div>
           <div class="phead">
             <span>Роли и доступ</span>
-            <span>03 / 15</span>
+            <span>03 / 16</span>
           </div>
           <h2 class="ptitle ed">Три роли и границы доступа</h2>
           <p class="psub ed">Права проверяет сервер в каждом обработчике, а не только интерфейс.</p>
@@ -1336,7 +1412,7 @@
               <div class="card strong">
                 <div class="ck">procurement</div>
                 <div class="cv ed">Закупки</div>
-                <div class="cd ed">Сводка дня, меню, закрытие, выгрузка CSV и XLSX, статистика за период. Чужие планы не правит.</div>
+                <div class="cd ed">Сводка дня, закрытие приёма, выгрузка CSV и XLSX, статистика за период. Чужие планы не правит.</div>
               </div>
               <div class="card">
                 <div class="ck">admin</div>
@@ -1354,8 +1430,8 @@
               <div class="tr">
                 <div class="td"><span class="m">/catalog</span> меню и план</div>
                 <div class="td">+</div>
-                <div class="td">+</div>
-                <div class="td">+</div>
+                <div class="td">-</div>
+                <div class="td">-</div>
               </div>
               <div class="tr">
                 <div class="td"><span class="m">/orders</span> сводка дня</div>
@@ -1386,6 +1462,10 @@
               <div class="k">Авторизация</div>
               <div class="v ed">Только Bearer JWT, пароль хранится bcrypt-хешем</div>
             </div>
+            <div>
+              <div class="k">Экран меню</div>
+              <div class="v ed">Только у сотрудника. API /api/catalog открыт любой учётке</div>
+            </div>
           </div>
         </div>
       </section>
@@ -1401,14 +1481,13 @@
           <div class="perf"></div>
           <div class="phead">
             <span>Сквозной процесс</span>
-            <span>04 / 15</span>
+            <span>04 / 16</span>
           </div>
           <h2 class="ptitle ed">Один цикл: от входа до размещения заказа</h2>
           <p class="psub ed">У каждого шага есть владелец и артефакт. Разработчик в цикл не вмешивается.</p>
           <div class="rule-dash"></div>
           <div class="body-area">
-            <div class="chain-label">Семь шагов цикла</div>
-            <div class="chain reveal d1" style="margin-bottom: 10px;">
+            <div class="chain mini reveal d1">
               <div class="node">Вход</div>
               <div class="arrow">&rarr;</div>
               <div class="node">План</div>
@@ -1423,62 +1502,41 @@
               <div class="arrow">&rarr;</div>
               <div class="node end">Размещено</div>
             </div>
-            <div class="rows compact">
+            <div class="rows compact dense noside">
               <div class="row reveal d2">
                 <div class="rn">01</div>
-                <div>
-                  <div class="rw ed">Сотрудник входит под своей учётной записью</div>
-                  <div class="rd ed">Роль определяет, какие экраны и действия доступны.</div>
-                </div>
-                <div class="rside">вход</div>
+                <div class="rw ed">Сотрудник входит под своей учётной записью</div>
+                <div class="rd ed">Роль определяет, какие экраны и действия доступны.</div>
               </div>
               <div class="row reveal d2">
                 <div class="rn">02</div>
-                <div>
-                  <div class="rw ed">Выбирает блюда и количество на дату поставки</div>
-                  <div class="rd ed">Цена подставляется из каталога, сценариев с ручным вводом цены нет.</div>
-                </div>
-                <div class="rside">план</div>
+                <div class="rw ed">Выбирает блюда и количество на дату поставки</div>
+                <div class="rd ed">Цена подставляется из каталога, сценариев с ручным вводом цены нет.</div>
               </div>
               <div class="row reveal d3">
                 <div class="rn">03</div>
-                <div>
-                  <div class="rw ed">В назначенный момент приём закрывается</div>
-                  <div class="rd ed">Запрос правки плана после дедлайна возвращает 403.</div>
-                </div>
-                <div class="rside">дедлайн</div>
+                <div class="rw ed">Фоновая задача закрывает приём после дедлайна</div>
+                <div class="rd ed">Проверка дедлайна идёт каждые 10 минут. Правка плана после дедлайна даёт 403.</div>
               </div>
               <div class="row reveal d4">
                 <div class="rn">04</div>
-                <div>
-                  <div class="rw ed">Система снимает снимок меню Mealty</div>
-                  <div class="rd ed">Действующая цена или признак отсутствия позиции. Отказ источника позиции не снимает.</div>
-                </div>
-                <div class="rside">снимок</div>
+                <div class="rw ed">Система снимает снимок меню Mealty</div>
+                <div class="rd ed">Действующая цена или признак отсутствия позиции. Отказ источника позиции не снимает.</div>
               </div>
               <div class="row reveal d5">
                 <div class="rn">05</div>
-                <div>
-                  <div class="rw ed">Закупки закрывают день, заказ собирается из планов</div>
-                  <div class="rd ed">Состав, количество и суммы считаются по всем планам сотрудников.</div>
-                </div>
-                <div class="rside">сводка</div>
+                <div class="rw ed">Закупки закрывают день, заказ собирается из планов</div>
+                <div class="rd ed">Состав, количество и суммы считаются по всем планам сотрудников.</div>
               </div>
               <div class="row reveal d6">
                 <div class="rn">06</div>
-                <div>
-                  <div class="rw ed">Выгружается файл для закупок</div>
-                  <div class="rd ed">Блюдо, количество, сумма и персональная разбивка в CSV и XLSX.</div>
-                </div>
-                <div class="rside">выгрузка</div>
+                <div class="rw ed">Выгружается файл для закупок</div>
+                <div class="rd ed">Блюдо, количество, сумма и персональная разбивка в CSV и XLSX.</div>
               </div>
               <div class="row reveal d6">
                 <div class="rn">07</div>
-                <div>
-                  <div class="rw ed">Закупщик переносит позиции в корзину Mealty</div>
-                  <div class="rd ed">Сверяет строки и итоги, отмечает размещение заказа. Повторная отметка ничего не меняет.</div>
-                </div>
-                <div class="rside">размещено</div>
+                <div class="rw ed">Закупщик переносит позиции в корзину Mealty</div>
+                <div class="rd ed">Сверяет строки и итоги, отмечает размещение заказа. Повторная отметка ничего не меняет.</div>
               </div>
             </div>
           </div>
@@ -1506,7 +1564,7 @@
           <div class="perf"></div>
           <div class="phead">
             <span>Правила цены и приёма</span>
-            <span>05 / 15</span>
+            <span>05 / 16</span>
           </div>
           <h2 class="ptitle ed">Два правила, которые держат день</h2>
           <p class="psub ed">Цену и приём плана считает сервер. Человек ничего не вводит вручную.</p>
@@ -1527,7 +1585,7 @@
                   </div>
                   <div class="tr">
                     <div class="td ed">Приём закрыт</div>
-                    <div class="td ed">Фактическую цену или отметку «нет в меню».</div>
+                    <div class="td ed">Фактическую цену или отметку "нет в меню".</div>
                   </div>
                   <div class="tr">
                     <div class="td ed">Счёт закупок</div>
@@ -1555,6 +1613,7 @@
                   <div class="ed">До дедлайна сотрудник правит свой план сам, без закупщика.</div>
                   <div class="ed">После дедлайна сервер отвечает отказом на правку плана.</div>
                   <div class="ed">Час дедлайна и часовой пояс настраиваются в админке.</div>
+                  <div class="ed">Закрытие делает фоновая задача: дедлайн проверяется каждые 10 минут. Закупщик может закрыть день и вручную.</div>
                 </div>
               </div>
             </div>
@@ -1583,10 +1642,10 @@
           <div class="perf"></div>
           <div class="phead">
             <span>Статусы</span>
-            <span>06 / 15</span>
+            <span>06 / 16</span>
           </div>
           <h2 class="ptitle ed">Что происходит с заказом за день</h2>
-          <p class="psub ed">Каждый шаг меняет ровно один статус. Назад не возвращаемся.</p>
+          <p class="psub ed">Статусы идут только вперёд. Закрытие приёма и снятие цен - один шаг.</p>
           <div class="rule-dash"></div>
           <div class="body-area">
             <div class="tbl states tight reveal d1">
@@ -1600,22 +1659,16 @@
                 <div class="td ed">Сбор заявок</div>
                 <div class="td ed">Сотрудники выбирают блюда и правят свои планы.</div>
                 <div class="td"><span class="sc">Открыт</span><span class="scode">draft</span></div>
-                <div class="td"><span class="sc">Идёт сбор</span><span class="scode">collecting</span></div>
+                <div class="td"><span class="sc">Идёт сбор</span><span class="scode">collecting</span><div class="tn">строки заказа ещё нет</div></div>
               </div>
               <div class="tr">
-                <div class="td ed">Приём закрыт</div>
-                <div class="td ed">Дедлайн прошёл, планы больше не меняются.</div>
-                <div class="td"><span class="sc">Закрыт</span><span class="scode">locked</span></div>
-                <div class="td"><span class="sc">Закрыт</span><span class="scode">locked</span></div>
-              </div>
-              <div class="tr">
-                <div class="td ed">Цены сняты</div>
-                <div class="td ed">Сервер подставил цены из меню поставщика.</div>
+                <div class="td ed">Приём закрыт, цены сняты</div>
+                <div class="td ed">Дедлайн прошёл, планы больше не меняются, сервер подставил цены.</div>
                 <div class="td"><span class="sc">С ценой</span><span class="scode">priced</span></div>
                 <div class="td"><span class="sc">Закрыт</span><span class="scode">locked</span></div>
               </div>
               <div class="tr">
-                <div class="td ed">План в заказе</div>
+                <div class="td ed">Планы в заказе</div>
                 <div class="td ed">Планы сотрудников собраны в заказ дня.</div>
                 <div class="td"><span class="sc">В заказе</span><span class="scode">included_in_order</span></div>
                 <div class="td"><span class="sc">Закрыт</span><span class="scode">locked</span></div>
@@ -1643,8 +1696,8 @@
                 <div class="cd ed">Повторное закрытие дня и повторная отметка о размещении дают тот же результат.</div>
               </div>
               <div class="card">
-                <div class="ck ed">План в заказе</div>
-                <div class="cd ed">Планы сотрудников попадают в заказ дня в момент закрытия приёма.</div>
+                <div class="ck ed">Статус без строки</div>
+                <div class="cd ed">Пока день не закрыт, строки заказа в базе нет. Статус collecting отдаёт только API.</div>
               </div>
             </div>
           </div>
@@ -1672,13 +1725,13 @@
           <div class="perf"></div>
           <div class="phead">
             <span>Архитектура</span>
-            <span>07 / 15</span>
+            <span>07 / 16</span>
           </div>
           <h2 class="ptitle ed">Как связаны части системы</h2>
-          <p class="psub ed">Один процесс на сервере, одна база, четыре зоны ответственности. Внешний источник подключён отдельным поставщиком.</p>
+          <p class="psub ed">Один процесс на сервере, одна база, пять зон ответственности. Внешний источник подключён отдельным поставщиком.</p>
           <div class="rule-dash"></div>
           <div class="body-area">
-            <svg class="arch" viewBox="0 0 1512 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема архитектуры: клиент, сервер, база данных и внешний источник меню">
+            <svg class="arch" viewBox="0 0 1512 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема архитектуры: клиент, сервер, база данных и внешний источник меню">
               <defs>
                 <marker id="archArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                   <path d="M 0 0 L 10 5 L 0 10 z" fill="#c4452d"></path>
@@ -1688,12 +1741,12 @@
               <rect class="abox soft" x="600" y="0" width="344" height="88"></rect>
               <text class="atitle" x="622" y="32">Mealty</text>
               <text class="asub" x="622" y="56">Публичная витрина меню</text>
-              <text class="asub" x="622" y="78">Снимок каталога 1-2 раза в день</text>
+              <text class="asub" x="622" y="78">Снимок каталога в 08:00</text>
               <path class="aarrow" d="M 790 88 L 790 194"></path>
 
-              <rect class="abox" x="0" y="150" width="300" height="292"></rect>
+              <rect class="abox" x="0" y="150" width="300" height="362"></rect>
               <text class="atitle" x="24" y="188">Клиент</text>
-              <text class="asub" x="24" y="214">React и TypeScript, 4 экрана</text>
+              <text class="asub" x="24" y="214">React и TypeScript</text>
               <text class="amono" x="24" y="252">/catalog</text>
               <text class="asub" x="140" y="252">меню и план</text>
               <text class="amono" x="24" y="286">/orders</text>
@@ -1708,9 +1761,9 @@
               <path class="aarrow" d="M 300 296 L 420 296"></path>
               <text class="alabel" x="308" y="284">JWT Bearer</text>
 
-              <rect class="abox" x="424" y="116" width="520" height="360"></rect>
+              <rect class="abox" x="424" y="116" width="520" height="396"></rect>
               <text class="atitle" x="446" y="152">Сервер: FastAPI</text>
-              <text class="asub" x="446" y="178">Один процесс, четыре зоны</text>
+              <text class="asub" x="446" y="178">Один процесс, пять зон</text>
 
               <rect class="azone" x="446" y="198" width="226" height="116"></rect>
               <text class="amono" x="462" y="230">auth + users</text>
@@ -1732,13 +1785,19 @@
               <text class="asub" x="700" y="386">Сводка дня, выгрузка</text>
               <text class="asub" x="700" y="410">и отчёты</text>
 
+              <rect class="azone" x="446" y="452" width="476" height="46"></rect>
+              <text class="amono" x="462" y="470">jobs</text>
+              <text class="amono" x="462" y="492">apscheduler</text>
+              <text class="asub" x="610" y="470">снимок каталога в 08:00</text>
+              <text class="asub" x="610" y="492">закрытие дня каждые 10 минут</text>
+
               <path class="aarrow" d="M 948 296 L 1080 296"></path>
               <text class="alabel" x="952" y="284">SQLAlchemy</text>
 
-              <rect class="abox" x="1084" y="150" width="300" height="292"></rect>
+              <rect class="abox" x="1084" y="150" width="300" height="362"></rect>
               <text class="atitle" x="1108" y="188">PostgreSQL</text>
-              <text class="asub" x="1108" y="214">10 таблиц, 6 миграций Alembic</text>
-              <text class="asub" x="1108" y="252">Планы сотрудников и позиции</text>
+              <text class="asub" x="1108" y="214">10 таблиц, 6 миграций</text>
+              <text class="asub" x="1108" y="252">Планы сотрудников, позиции</text>
               <text class="asub" x="1108" y="286">Заказы дня и сводка</text>
               <text class="asub" x="1108" y="320">Блюда, цены, пользователи</text>
               <text class="asub" x="1108" y="354">Настройки офиса и квоты</text>
@@ -1770,13 +1829,12 @@
           <div class="perf"></div>
           <div class="phead">
             <span>Процесс разработки</span>
-            <span>08 / 15</span>
+            <span>08 / 16</span>
           </div>
           <h2 class="ptitle ed">Как мы работали над проектом</h2>
-          <p class="psub ed">Пять этапов за девять недель: пять наращиваемых поставок.</p>
+          <p class="psub ed">Пять этапов: девять недель разработки и две недели на проверку и защиту.</p>
           <div class="rule-dash"></div>
           <div class="body-area">
-            <div class="chain-label route-label ed">Маршрут проекта по этапам</div>
             <div class="chain stages-chain reveal d1">
               <div class="snode">
                 <span class="snum">0</span>
@@ -1813,7 +1871,6 @@
                 <span class="sdur">2 недели</span>
               </div>
             </div>
-            <div class="chain-note ed">Даты этапов плановые: важны длительности, а не числа.</div>
             <div class="split reveal d2">
               <div class="scol">
                 <div class="sh ed">Цикл работы</div>
@@ -1828,8 +1885,8 @@
               <div class="scol">
                 <div class="sh ed">Что видно в истории</div>
                 <div class="sl">
-                  <div class="ed">51 коммит за 80 дней: с 13 сентября по 2 декабря.</div>
-                  <div class="ed">Вклад по авторам: Бондарь 28 коммитов, Шишков 16, Пягай 7.</div>
+                  <div class="ed">53 коммита за 80 дней: с 13 сентября по 2 декабря.</div>
+                  <div class="ed">Вклад по авторам: Бондарь 30 коммитов, Шишков 16, Пягай 7.</div>
                   <div class="ed">Темы коммитов читаются как план: auth, каталог, план, закрытие, сводка, статистика.</div>
                   <div class="ed">В конце этапа - обзор: прогон проверки по чек-листу.</div>
                   <div class="ed">Готово, когда есть миграция и тесты, а контракт и документы совпадают с кодом.</div>
@@ -1861,13 +1918,13 @@
           <div class="perf"></div>
           <div class="phead">
             <span>Схема данных</span>
-            <span>09 / 15</span>
+            <span>09 / 16</span>
           </div>
           <h2 class="ptitle ed">Данные: десять таблиц в трёх группах</h2>
           <p class="psub ed">PostgreSQL, шесть миграций Alembic. Деньги - целые копейки.</p>
           <div class="rule-dash"></div>
           <div class="body-area">
-            <div class="split wide reveal d1">
+            <div class="split wide tight reveal d1">
               <div class="scol">
                 <div class="sh ed">Три группы таблиц</div>
                 <div class="groups">
@@ -1892,10 +1949,12 @@
                   <div class="ed">Блюдо опознаётся парой источника и внешнего идентификатора.</div>
                   <div class="ed">Позиция плана уникальна в паре план и блюдо.</div>
                   <div class="ed">Заказ на дату поставки существует в единственном числе.</div>
+                  <div class="ed">Позиция заказа уникальна в паре заказ и блюдо.</div>
+                  <div class="ed">Почта пользователя уникальна: логин один на учётку.</div>
                 </div>
               </div>
             </div>
-            <div class="stats reveal d3">
+            <div class="stats mid reveal d3">
               <div class="stat">
                 <div class="sn ed">10</div>
                 <div class="sk">таблиц</div>
@@ -1942,7 +2001,7 @@
           <div class="perf"></div>
           <div class="phead">
             <span>Источник каталога</span>
-            <span>10 / 15</span>
+            <span>10 / 16</span>
           </div>
           <h2 class="ptitle ed">Mealty: только публичная витрина</h2>
           <p class="psub ed">Парсер читает витрину и приводит блюда к общей форме. Код парсера изолирован в одном файле.</p>
@@ -1953,7 +2012,7 @@
                 <div class="sh ed">Как снимаем меню</div>
                 <div class="sl">
                   <div class="ed">Читаем публичную витрину Mealty как обычную страницу.</div>
-                  <div class="ed">Снимок каталога один-два раза в сутки плюс ручное обновление закупками.</div>
+                  <div class="ed">Снимок каталога по расписанию в 08:00 плюс ручное обновление закупками.</div>
                   <div class="ed">Цена читается из карточки и округляется до копеек ровно один раз.</div>
                   <div class="ed">Код парсера изолирован в одном файле, селекторы страницы живут только там.</div>
                 </div>
@@ -1976,13 +2035,13 @@
               </div>
               <div class="card">
                 <div class="ck">Расписание</div>
-                <div class="cv ed">1-2 снимка в сутки</div>
-                <div class="cd ed">Плюс ручное обновление, которое запускает закупка</div>
+                <div class="cv ed">Снимок в 08:00</div>
+                <div class="cd ed">По расписанию, плюс ручное обновление и снимок на закрытии дня.</div>
               </div>
               <div class="card">
                 <div class="ck">При сбое</div>
                 <div class="cv ed">Каталог остаётся прежним</div>
-                <div class="cd ed">В журнал снимков уходит предупреждение о сбое</div>
+                <div class="cd ed">Журнал снимков считает попытки, сбой уходит в лог и в 502.</div>
               </div>
             </div>
           </div>
@@ -2010,7 +2069,7 @@
           <div class="perf"></div>
           <div class="phead">
             <span>Выгрузка заказа</span>
-            <span>11 / 15</span>
+            <span>11 / 16</span>
           </div>
           <h2 class="ptitle ed">CSV и XLSX с персональной разбивкой</h2>
           <p class="psub ed">Файл открывается в Excel без подготовки. Суммы в файле остаются целыми копейками.</p>
@@ -2055,7 +2114,7 @@
                 <div class="sh ed">XLSX: в одном файле два листа</div>
                 <div class="sheet">
                   <div class="sheetcap">Лист 1 - Блюда</div>
-                  <div class="sheetbody ed">Те же пять колонок, что в CSV. Одна строка - одна позиция по блюду.</div>
+                  <div class="sheetbody ed">Те же пять колонок, что в CSV.</div>
                 </div>
                 <div class="sheet">
                   <div class="sheetcap">Лист 2 - По сотрудникам</div>
@@ -2067,6 +2126,10 @@
                     <div class="tr">
                       <div class="td mono">full_name</div>
                       <div class="td ed">имя сотрудника</div>
+                    </div>
+                    <div class="tr">
+                      <div class="td mono">department_id</div>
+                      <div class="td ed">идентификатор отдела</div>
                     </div>
                     <div class="tr">
                       <div class="td mono">department_name</div>
@@ -2102,18 +2165,65 @@
         </div>
       </section>
 
-      <!-- ============ SLIDE 12: QUALITY ============ -->
+      <!-- ============ SLIDE 12: INTERFACE ============ -->
       <section class="slide">
         <div class="rail">
-          <div class="rail-kicker">Качество</div>
+          <div class="rail-kicker">Интерфейс</div>
           <div class="rail-num">12</div>
         </div>
         <div class="carbon"></div>
         <div class="ticket">
           <div class="perf"></div>
           <div class="phead">
+            <span>Экраны продукта</span>
+            <span>12 / 16</span>
+          </div>
+          <h2 class="ptitle ed">Три роли, три экрана</h2>
+          <p class="psub ed">Сотрудник собирает план, закупка видит сводку дня, администратор ведёт людей и настройки.</p>
+          <div class="rule-dash"></div>
+          <div class="body-area">
+            <div class="shots">
+              <figure class="shot">
+                <img src="../artefacts/images/catalog-plan-employee.jpg" alt="Экран сотрудника: меню Mealty и личный план на дату поставки">
+                <figcaption class="shotcap ed">Сотрудник: меню Mealty и личный план. Цена подставляется из каталога.</figcaption>
+              </figure>
+              <div class="shotcol">
+                <figure class="shot">
+                  <img src="../artefacts/images/day-summary-procurement.jpg" alt="Экран закупок: сводка дня, список для заказа и разбивка по сотрудникам">
+                  <figcaption class="shotcap ed">Закупки: сводка дня и список для заказа.</figcaption>
+                </figure>
+                <figure class="shot">
+                  <img src="../artefacts/images/people-settings-admin.jpg" alt="Экран администратора: команда, отделы и правила офиса">
+                  <figcaption class="shotcap ed">Администратор: люди, отделы и настройки.</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+          <div class="pfoot">
+            <div>
+              <div class="k">Данные</div>
+              <div class="v ed">Одна база и один JWT: роли различают экраны, не данные</div>
+            </div>
+            <div>
+              <div class="k">Демо-режим</div>
+              <div class="v ed">Снимки сняты с HTML-фикстуры, без обращений к mealty.ru</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SLIDE 13: QUALITY ============ -->
+      <section class="slide">
+        <div class="rail">
+          <div class="rail-kicker">Качество</div>
+          <div class="rail-num">13</div>
+        </div>
+        <div class="carbon"></div>
+        <div class="ticket">
+          <div class="perf"></div>
+          <div class="phead">
             <span>Проверки</span>
-            <span>12 / 15</span>
+            <span>13 / 16</span>
           </div>
           <h2 class="ptitle ed">Тесты, стенд и чек-листы приёмки</h2>
           <p class="psub ed">Проверки идут по локальной HTML-фикстуре. Обращений к mealty.ru в тестах и CI нет.</p>
@@ -2132,8 +2242,8 @@
               </div>
               <div class="card">
                 <div class="ck">e2e</div>
-                <div class="cv ed">12 сценариев Playwright</div>
-                <div class="cd ed">Пять сценариев в CI и семь живых проверок стенда: вход, планы, закрытие, сводка.</div>
+                <div class="cv ed">12 файлов Playwright</div>
+                <div class="cd ed">Пять файлов в CI дают 18 прогонов, семь живых - 20: вход, планы, закрытие, сводка, статистика, админка, защита.</div>
               </div>
               <div class="card">
                 <div class="ck">приёмка</div>
@@ -2145,9 +2255,9 @@
               <div class="scol">
                 <div class="sh ed">Стенд защиты</div>
                 <div class="sl" style="margin-top: 14px;">
-                  <div class="ed">Отдельный проект Compose: своя база на порту 15433, API на 18001.</div>
-                  <div class="ed">При старте применяются миграции, грузятся четыре демо-учётки и каталог из HTML-фикстуры.</div>
-                  <div class="ed">Фоновая задача выключена: цены меняет только ручной снимок.</div>
+                  <div class="ed">Отдельный проект Compose: тот же docker-compose.yml, свой том, база на 15433 и API на 18001.</div>
+                  <div class="ed">При старте применяются миграции, грузятся четыре демо-учётки и каталог из HTML-фикстуры qa.</div>
+                  <div class="ed">Фоновая задача выключена: цены меняются только при закрытии дня.</div>
                 </div>
               </div>
               <div class="scol">
@@ -2164,11 +2274,11 @@
           <div class="pfoot">
             <div>
               <div class="k">CI</div>
-              <div class="v ed">Линт, тесты и сборка фронтенда, pytest на PostgreSQL 16</div>
+              <div class="v ed">Линт, тесты и сборка фронтенда, pytest на PostgreSQL 16; Ruff запускаем локально</div>
             </div>
             <div>
               <div class="k">Запуск стенда</div>
-              <div class="v ed">docker compose up --build, затем seed-users и sync-from-fixture</div>
+              <div class="v ed">tests/start-defense.ps1, затем npm run dev на порту 5183</div>
             </div>
           </div>
         </div>
@@ -2178,14 +2288,14 @@
       <section class="slide">
         <div class="rail">
           <div class="rail-kicker">Команда</div>
-          <div class="rail-num">13</div>
+          <div class="rail-num">14</div>
         </div>
         <div class="carbon"></div>
         <div class="ticket">
           <div class="perf"></div>
           <div class="phead">
             <span>Команда и ответственность</span>
-            <span>13 / 15</span>
+            <span>14 / 16</span>
           </div>
           <h2 class="ptitle ed">Три человека, три роли</h2>
           <p class="psub ed">Backend ведут двое, web - один. Проверки делятся по зонам, чужое не трогаем.</p>
@@ -2193,18 +2303,18 @@
           <div class="body-area">
             <div class="cards c3 reveal d1">
               <div class="card strong">
-                <div class="ck">Бондарь</div>
-                <div class="cv ed">ПМ, ТМ Backend</div>
+                <div class="ck">ПМ, ТМ Backend</div>
+                <div class="cv ed">Бондарь</div>
                 <div class="cd ed">Ядро кода, backend, общие решения проекта, ревью чужого кода.</div>
               </div>
               <div class="card">
-                <div class="ck">Пягай</div>
-                <div class="cv ed">ТМ Тех-писатели</div>
+                <div class="ck">ТМ Тех-писатели</div>
+                <div class="cv ed">Пягай</div>
                 <div class="cd ed">Каталог Mealty и формат выгрузки, CLI, вход и админка, серверные тесты. Backend.</div>
               </div>
               <div class="card">
-                <div class="ck">Шишков</div>
-                <div class="cv ed">ТМ Frontend, ТМ QA</div>
+                <div class="ck">ТМ Frontend, ТМ QA</div>
+                <div class="cv ed">Шишков</div>
                 <div class="cd ed">Эскиз web, экраны, чек-листы приёмки, HTML-фикстура, Playwright и юниты.</div>
               </div>
             </div>
@@ -2238,7 +2348,7 @@
             </div>
             <div>
               <div class="k">Оценка</div>
-              <div class="v ed">5 этапов, около 9 недель, 8-12 часов в неделю на человека</div>
+              <div class="v ed">5 этапов, 9 недель плана, 8-12 часов в неделю на человека</div>
             </div>
           </div>
         </div>
@@ -2248,14 +2358,14 @@
       <section class="slide">
         <div class="rail">
           <div class="rail-kicker">Границы</div>
-          <div class="rail-num">14</div>
+          <div class="rail-num">15</div>
         </div>
         <div class="carbon"></div>
         <div class="ticket">
           <div class="perf"></div>
           <div class="phead">
             <span>Вне MVP</span>
-            <span>14 / 15</span>
+            <span>15 / 16</span>
           </div>
           <h2 class="ptitle ed">Что осталось за рамками MVP</h2>
           <p class="psub ed">Осознанные ограничения. Каждое зафиксировано в документации как граница продукта.</p>
@@ -2329,20 +2439,20 @@
       <section class="slide">
         <div class="rail">
           <div class="rail-kicker">Итог</div>
-          <div class="rail-num">15</div>
+          <div class="rail-num">16</div>
         </div>
         <div class="carbon"></div>
         <div class="ticket">
           <div class="perf"></div>
           <div class="phead">
             <span>Итог</span>
-            <span>15 / 15</span>
+            <span>16 / 16</span>
           </div>
           <h2 class="ptitle ed">Что мы защищаем</h2>
           <p class="psub ed">Продукт работает целиком, требования закрыты, стенд поднимается с нуля одной командой.</p>
           <div class="rule-dash"></div>
           <div class="body-area">
-            <div class="cards c4 big reveal d1">
+            <div class="cards c4 xl reveal d1">
               <div class="card strong">
                 <div class="ck">полный цикл</div>
                 <div class="cv ed">8-10 минут</div>
@@ -2354,17 +2464,17 @@
                 <div class="cd ed">Цена приходит из каталога и считается на сервере в копейках.</div>
               </div>
               <div class="card">
-                <div class="ck">данные</div>
-                <div class="cv ed">10 таблиц, 6 миграций</div>
-                <div class="cd ed">PostgreSQL, Alembic, целые копейки в каждой денежной сумме.</div>
+                <div class="ck">дедлайн</div>
+                <div class="cv ed">один на всех</div>
+                <div class="cd ed">Приём закрывается для всех сотрудников в один момент, исключений нет.</div>
               </div>
               <div class="card">
-                <div class="ck">роли</div>
-                <div class="cv ed">3 роли, 4 экрана</div>
-                <div class="cd ed">Каталог, сводка, статистика, администрирование плюс вход.</div>
+                <div class="ck">выгрузка</div>
+                <div class="cv ed">CSV и XLSX</div>
+                <div class="cd ed">Персональная разбивка по сотрудникам, целые копейки, файл открывается в Excel.</div>
               </div>
             </div>
-            <div class="total reveal d3">
+            <div class="total lg reveal d3">
               <div class="tk">Итог защиты</div>
               <div class="tv ed">Продукт, документация и стенд готовы сегодня</div>
             </div>
@@ -2386,9 +2496,9 @@
   </div>
 
   <div class="deck-controls">
-    <button id="prevBtn" type="button" type="button">←</button>
+    <button id="prevBtn" type="button">←</button>
     <div class="track"><div class="fill" id="progressFill"></div></div>
-    <span id="counter">01 / 15</span>
+    <span id="counter">01 / 16</span>
     <button id="nextBtn" type="button">→</button>
   </div>
 
@@ -2582,6 +2692,21 @@
 
     const deck = new SlidePresentation();
     new InlineEditor(deck);
+
+    /* ===========================================
+       DECK CONTROLS
+       The panel shows on mouse move and hides after
+       two seconds without movement.
+       =========================================== */
+    let deckHideTimer = null;
+    const deckControls = document.querySelector(".deck-controls");
+    const wakeDeckControls = () => {
+        deckControls.classList.add("show");
+        clearTimeout(deckHideTimer);
+        deckHideTimer = setTimeout(() => deckControls.classList.remove("show"), 2000);
+    };
+    document.addEventListener("mousemove", wakeDeckControls);
+    wakeDeckControls();
   </script>
 </body>
 </html>

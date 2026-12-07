@@ -178,8 +178,12 @@ ix_meal_plans_office_order_id (office_order_id).
 
 Хранятся как строки (Enum, native_enum=False).
 
-PlanStatus: draft -> locked -> priced -> included_in_order.
-OfficeOrderStatus: collecting -> locked -> exported -> placed.
+PlanStatus: draft -> priced -> included_in_order.
+OfficeOrderStatus: locked -> exported -> placed.
+
+Enum-типы допускают PlanStatus.locked и OfficeOrderStatus.collecting,
+но код их не записывает: закрытие приёма переводит планы сразу в
+priced, а строка заказа появляется со статусом locked.
 
 ## Правило цены
 
