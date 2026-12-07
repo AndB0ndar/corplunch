@@ -10,9 +10,7 @@
 
 | Слой      | Технология                                      |
 |-----------|-------------------------------------------------|
-| Backend   | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 |
-|           | async, asyncpg, Alembic, APScheduler, PyJWT,    |
-|           | bcrypt                                          |
+| Backend   | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 async, asyncpg, Alembic, APScheduler, PyJWT, bcrypt |
 | Frontend  | React, TypeScript strict, Vite, TanStack Query  |
 | База      | PostgreSQL                                      |
 | Запуск    | Docker Compose                                  |
@@ -53,9 +51,11 @@ sync-from-fixture не ходит на mealty.ru.
 - [docs/01-general-sketch.md](docs/01-general-sketch.md) - общий эскиз.
 - [docs/02-sketch-components/ek-backend.md](docs/02-sketch-components/ek-backend.md) и
   [docs/02-sketch-components/ek-web.md](docs/02-sketch-components/ek-web.md) - эскизы компонентов.
-- [docs/03-spec/spec.md и docs/03-spec/specs/](docs/03-spec/spec.md и docs/03-spec/specs/) версионированные спецификации интерфейсов, api.md, openapi.json.
-- [docs/05-managment/registry-changes.md](docs/05-managment/registry-changes.md) и
-  [docs/05-managment/responsibility-matrix.md](docs/05-managment/responsibility-matrix.md) - журнал и матрица.
+- [docs/03-spec/spec.md](docs/03-spec/spec.md) и
+  [docs/03-spec/specs/](docs/03-spec/specs/) - версионированные спецификации
+  интерфейсов, api.md, openapi.json.
+- [docs/05-managment/responsibility-matrix.md](docs/05-managment/responsibility-matrix.md) -
+  матрица ответственности.
 
 ## Перенос заказа на Mealty
 

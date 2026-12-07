@@ -80,7 +80,6 @@ DoD (список проверок):
 | docs/03-spec/specs/mealty-catalog.md | каталог Mealty |
 | docs/03-spec/specs/export-file.md | выгрузка |
 | docs/03-spec/specs/openapi.json | машинный HTTP-контракт |
-| docs/05-managment/registry-changes.md | журнал изменений |
 | docs/05-managment/responsibility-matrix.md | матрица ответственности |
 
 Соседние файлы вне набора: `README.md`, `AGENTS.md`, `tests/README.md`,
